@@ -47,6 +47,8 @@ const PanelSuperadminNovedades = pagina(() => import('../pages/panel/PanelSupera
 // reusada tal cual en los 3 paneles — no hay nada en su contenido que
 // dependa del rol.
 const PanelCuenta = pagina(() => import('../pages/panel/PanelCuenta'), 'PanelCuenta')
+const PanelFidelidad = pagina(() => import('../pages/panel/PanelFidelidad'), 'PanelFidelidad')
+const PaginaTarjeta = pagina(() => import('../pages/tarjeta/PaginaTarjeta'), 'PaginaTarjeta')
 
 function CargandoPagina() {
   return (
@@ -92,6 +94,7 @@ const router = createBrowserRouter([
   // documento sin ningún problema.
   { path: '/_preview-barberia', element: <PreviewBarberia /> },
   { path: '/barberias/:slug', element: <RedirigirBarberiaSinPrefijo /> },
+  { path: '/tarjeta/:token', element: <PaginaTarjeta /> },
   {
     path: '/demo',
     element: <RutaDemo />,
@@ -121,6 +124,7 @@ const router = createBrowserRouter([
           { path: 'reservas', element: <PanelBarberoReservas /> },
           { path: 'horarios', element: <PanelBarberoHorarios /> },
           { path: 'servicios', element: <PanelBarberoServicios /> },
+          { path: 'sellos', element: <PanelFidelidad /> },
           { path: 'cuenta', element: <PanelCuenta /> },
         ],
       },
@@ -140,6 +144,7 @@ const router = createBrowserRouter([
           { path: 'servicios', element: <PanelServicios /> },
           { path: 'horarios', element: <PanelHorarios /> },
           { path: 'personalizacion', element: <PanelPersonalizacion /> },
+          { path: 'sellos', element: <PanelFidelidad esDueno /> },
           { path: 'cuenta', element: <PanelCuenta /> },
         ],
       },

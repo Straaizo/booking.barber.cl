@@ -16,7 +16,7 @@ export function generarSlug(texto) {
 // rutas fijas sobre las dinámicas (nadie podría "robarse" `/login` con una
 // barbería), pero esa barbería quedaría con una página pública inalcanzable
 // para siempre — mejor avisarlo antes de crearla que dejarla huérfana.
-const SLUGS_RESERVADOS = new Set(['login', 'demo', 'panel', 'admin', '_preview-barberia'])
+const SLUGS_RESERVADOS = new Set(['login', 'demo', 'panel', 'admin', '_preview-barberia', 'tarjeta'])
 
 export function esSlugReservado(slug) {
   return SLUGS_RESERVADOS.has(slug)

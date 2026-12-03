@@ -30,6 +30,7 @@ const FILAS = [
   { etiqueta: 'Ofertas ilimitadas', equipo: true, estudio: true },
   { etiqueta: 'Galería de fotos', equipo: 'Hasta 6', estudio: 'Ilimitada' },
   { etiqueta: 'Imagen y texto, testimonios', equipo: false, estudio: true },
+  { etiqueta: 'Tarjeta de sellos para clientes', equipo: false, estudio: true },
   { etiqueta: 'Soporte prioritario', equipo: false, estudio: true },
 ]
 

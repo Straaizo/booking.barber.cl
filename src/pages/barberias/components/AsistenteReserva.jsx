@@ -195,7 +195,7 @@ export function AsistenteReserva({ barberia }) {
                 requiereCaptcha={HAY_BACKEND_REAL && !esBarberoDemo(barbero?.id)}
               />
             )}
-            {paso === 'confirmado' && <Confirmacion resumen={resumen} />}
+            {paso === 'confirmado' && <Confirmacion resumen={resumen} barberiaId={barberia.id} />}
           </motion.div>
         </AnimatePresence>
       </motion.div>

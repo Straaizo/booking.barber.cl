@@ -7,7 +7,7 @@ const PALABRAS_RESERVADAS = new Set([
   'nuevo', 'nueva', 'crear', 'editar', 'buscar', 'listado',
   'admin', 'login', 'panel', 'api', 'app', 'www', 'auth',
   'demo', 'assets', 'static', 'public', '404', 'health',
-  '_preview-barberia',
+  '_preview-barberia', 'tarjeta',
 ])
 
 // Clasifica la ruta pedida calcando las prioridades reales del router
@@ -33,7 +33,7 @@ export function clasificarRuta(pathname) {
     return { tipo: 'barberia', slug: segundo.toLowerCase() }
   }
 
-  if (primero === 'panel') return { tipo: 'privado' }
+  if (primero === 'panel' || primero === 'tarjeta') return { tipo: 'privado' }
   if (segmentos.length === 1 && (primero === 'login' || primero === 'admin' || primero === '_preview-barberia')) {
     return { tipo: 'privado' }
   }

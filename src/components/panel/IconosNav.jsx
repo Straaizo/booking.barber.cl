@@ -26,6 +26,17 @@ export function IconoCalendario({ className }) {
   )
 }
 
+export function IconoSellos({ className }) {
+  return (
+    <Svg className={className}>
+      <rect x="3" y="6" width="18" height="12" rx="2.5" {...trazo} />
+      <circle cx="8" cy="12" r="1.8" fill="currentColor" />
+      <circle cx="12.5" cy="12" r="1.8" fill="currentColor" />
+      <circle cx="17" cy="12" r="1.8" {...trazo} />
+    </Svg>
+  )
+}
+
 export function IconoInicio({ className }) {
   return (
     <Svg className={className}>

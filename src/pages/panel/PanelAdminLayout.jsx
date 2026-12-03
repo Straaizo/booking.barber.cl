@@ -7,6 +7,7 @@ import {
   IconoPincel,
   IconoReloj,
   IconoServicios,
+  IconoSellos,
 } from '../../components/panel/IconosNav'
 
 // "Mi página" (Personalización) no va en la barra inferior del celular — es
@@ -18,6 +19,7 @@ const SECCIONES = [
   { to: '/panel/barberos', etiqueta: 'Barberos', Icono: IconoEquipo },
   { to: '/panel/servicios', etiqueta: 'Servicios', Icono: IconoServicios },
   { to: '/panel/horarios', etiqueta: 'Horarios', Icono: IconoReloj },
+  { to: '/panel/sellos', etiqueta: 'Tarjeta de sellos', etiquetaCorta: 'Sellos', Icono: IconoSellos, soloEscritorio: true },
   { to: '/panel/personalizacion', etiqueta: 'Personalización', etiquetaCorta: 'Mi página', Icono: IconoPincel, soloEscritorio: true },
 ]
 

@@ -36,3 +36,9 @@ export function maxFotosGaleria(planId) {
 export function puedePersonalizarSecciones(planId) {
   return planId === PLAN_EQUIPO || planId === PLAN_ESTUDIO
 }
+
+// Tarjeta de sellos + Google Wallet: exclusiva de Estudio (la base lo exige
+// también, ver migración tarjeta_sellos_plan_estudio).
+export function tieneTarjetaSellos(planId) {
+  return planId === PLAN_ESTUDIO
+}
