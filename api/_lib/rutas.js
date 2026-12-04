@@ -18,7 +18,13 @@ const PALABRAS_RESERVADAS = new Set([
 // ver `RedirigirBarberiaSinPrefijo` en el router real). Por eso acá también
 // se acepta `/barberias/:slug` como alias del mismo caso "barbería".
 export function clasificarRuta(pathname) {
-  const limpio = decodeURIComponent(pathname || '/').replace(/^\/+|\/+$/g, '')
+  let decodificado
+  try {
+    decodificado = decodeURIComponent(pathname || '/')
+  } catch {
+    return { tipo: 'privado' }
+  }
+  const limpio = decodificado.replace(/^\/+|\/+$/g, '')
   const segmentos = limpio ? limpio.split('/') : []
 
   if (segmentos.length === 0) return { tipo: 'home' }

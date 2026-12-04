@@ -176,7 +176,9 @@ export default async function handler(request) {
     if (datos) {
       nombre = datos.nombre
       descripcion = datos.eslogan || datos.direccion || 'Reserva tu hora online'
-      logoUrl = datos.logo_url
+      // Solo logos del Storage propio: el servidor no descarga URLs arbitrarias.
+      const prefijoStorage = `${process.env.SUPABASE_URL}/storage/v1/object/public/imagenes-barberias/`
+      logoUrl = datos.logo_url?.startsWith(prefijoStorage) ? datos.logo_url : null
     } else {
       // Un `slug` que no existe (o una barbería inactiva) no debe forzar un
       // render completo (fuente + WASM) por cada valor distinto que alguien

@@ -64,7 +64,8 @@ function CargandoPagina() {
 // en el historial del navegador.
 function RedirigirBarberiaSinPrefijo() {
   const { slug } = useParams()
-  return <Navigate to={`/${slug}`} replace />
+  // Solo slugs válidos: evita armar rutas como `/\evil.tld` (open redirect).
+  return <Navigate to={/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug ?? '') ? `/${slug}` : '/'} replace />
 }
 
 const router = createBrowserRouter([

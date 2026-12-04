@@ -32,5 +32,7 @@ export function useBarberiaPorSlug(slug) {
     queryKey: ['barberia', slug],
     queryFn: () => (HAY_BACKEND_REAL ? obtenerBarberiaPorSlug(slug) : obtenerBarberiaProvisoriaPorSlug(slug)),
     enabled: Boolean(slug),
+    // La página pública siempre muestra lo último guardado en el panel.
+    staleTime: 0,
   })
 }

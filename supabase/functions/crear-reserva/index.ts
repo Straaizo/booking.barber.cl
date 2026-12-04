@@ -13,11 +13,12 @@
 // Secretos requeridos (supabase secrets set ...):
 //   TURNSTILE_SECRET_KEY — "Secret Key" del widget en Cloudflare Turnstile.
 //   ORIGENES_PERMITIDOS (opcional) — mismo formato que gestionar-usuario.
+//   TURNSTILE_HOSTNAMES (opcional) — hosts válidos del captcha, separados por coma.
 //
 // Desplegar con: supabase functions deploy crear-reserva --no-verify-jwt
 // (la llama un visitante sin sesión; la autenticación es el captcha).
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@2.109.0'
 
 const ORIGENES_PERMITIDOS = (
   Deno.env.get('ORIGENES_PERMITIDOS') ??
@@ -39,6 +40,18 @@ function encabezadosCors(origenSolicitante: string | null) {
 }
 
 const ERROR_GENERICO = 'No pudimos confirmar tu reserva. Intenta nuevamente.'
+const ACCION_CAPTCHA = 'reserva'
+const HOSTS_CAPTCHA = (Deno.env.get('TURNSTILE_HOSTNAMES') ?? 'bookingbarber.cl,www.bookingbarber.cl,localhost')
+  .split(',')
+  .map((h) => h.trim())
+  .filter(Boolean)
+// Reservas web por IP y por hora (además de los frenos por teléfono y por barbería de la base).
+const MAX_RESERVAS_POR_IP_HORA = 6
+
+async function hashIp(ip: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`booking-barber:${ip}`))
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+}
 
 async function captchaValido(token: string, ip: string | null) {
   const datos = new FormData()
@@ -51,7 +64,12 @@ async function captchaValido(token: string, ip: string | null) {
       body: datos,
     })
     const resultado = await respuesta.json()
-    return resultado.success === true
+    // Además de `success`, el token debe venir de nuestro sitio y del paso de reserva.
+    return (
+      resultado.success === true &&
+      HOSTS_CAPTCHA.includes(resultado.hostname) &&
+      resultado.action === ACCION_CAPTCHA
+    )
   } catch {
     return false
   }
@@ -92,7 +110,13 @@ Deno.serve(async (req) => {
       return responder({ error: ERROR_GENERICO }, 400)
     }
 
-    const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? null
+    // IP fijada por la plataforma; si no viene, el último salto de x-forwarded-for
+    // (el que agrega el proxy), no el primero, que lo controla el cliente.
+    const ip =
+      req.headers.get('cf-connecting-ip') ??
+      req.headers.get('x-real-ip') ??
+      req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() ??
+      null
     if (!(await captchaValido(captcha, ip))) {
       return responder(
         { error: 'No pudimos verificar que no eres un robot. Intenta nuevamente.', code: 'P0001' },
@@ -104,6 +128,20 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     )
+
+    if (ip) {
+      const { data: permitido, error: errorLimite } = await clienteAdmin.rpc('registrar_intento_reserva_ip', {
+        p_ip_hash: await hashIp(ip),
+        p_maximo: MAX_RESERVAS_POR_IP_HORA,
+      })
+      // Si el control falla (p. ej. base caída), no se bloquean reservas legítimas.
+      if (!errorLimite && permitido === false) {
+        return responder(
+          { error: 'Hiciste varias reservas seguidas. Intenta de nuevo en un rato.', code: 'P0001' },
+          429
+        )
+      }
+    }
 
     // Lo que antes exigía la policy `reservas_insert_publico` (la clave de
     // servicio se salta RLS): solo barberías activas reciben reservas.

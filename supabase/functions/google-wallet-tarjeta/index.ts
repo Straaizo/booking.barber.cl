@@ -19,7 +19,7 @@
 // Desplegar con: supabase functions deploy google-wallet-tarjeta --no-verify-jwt
 // (el cliente no tiene sesión; la tarjeta se identifica por su token de 128 bits).
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@2.109.0'
 
 const ORIGENES_PERMITIDOS = (Deno.env.get('ORIGENES_PERMITIDOS') ?? 'https://bookingbarber.cl,http://localhost:5173')
   .split(',')
@@ -61,6 +61,23 @@ function json(cuerpo: unknown, estado: number, cors: Record<string, string> = {}
     status: estado,
     headers: { ...cors, 'Content-Type': 'application/json' },
   })
+}
+
+// Comparación en tiempo constante del secreto del webhook.
+function secretoValido(recibido: string | null, esperado: string | undefined) {
+  if (!recibido || !esperado) return false
+  const a = new TextEncoder().encode(recibido)
+  const b = new TextEncoder().encode(esperado)
+  let diferencia = a.length ^ b.length
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diferencia |= (a[i] ?? 0) ^ (b[i] ?? 0)
+  return diferencia === 0
+}
+
+// Solo logos del Storage propio (la base ya lo exige; doble chequeo antes de
+// pasarle la URL a Google).
+function logoPropio(url: string | null) {
+  const prefijo = `${Deno.env.get('SUPABASE_URL')}/storage/v1/object/public/imagenes-barberias/`
+  return url && url.startsWith(prefijo) ? url : null
 }
 
 function cuentaServicio(): CuentaServicio | null {
@@ -133,9 +150,11 @@ async function cargarTarjeta(filtro: { token?: string; id?: number }): Promise<D
   if (barberia.estado_id !== 1) return null
 
   const [{ data: programa }, { data: marca }] = await Promise.all([
-    supabase.from('programas_fidelidad').select('sellos_meta, premio').eq('barberia_id', tarjeta.barberia_id).maybeSingle(),
+    supabase.from('programas_fidelidad').select('sellos_meta, premio, activo').eq('barberia_id', tarjeta.barberia_id).maybeSingle(),
     supabase.from('personalizacion').select('color_primario').eq('barberia_id', tarjeta.barberia_id).maybeSingle(),
   ])
+  // Programa pausado o barbería fuera del plan Estudio: no se emiten ni actualizan pases.
+  if (programa?.activo !== 1) return null
 
   return {
     tarjeta_id: tarjeta.id,
@@ -177,7 +196,7 @@ function clase(d: Marca) {
     issuerName: d.barberia_nombre.slice(0, 20),
     programName: 'Tarjeta de sellos',
     programLogo: {
-      sourceUri: { uri: d.logo_url || `${SITIO_URL}/icon-512.png` },
+      sourceUri: { uri: logoPropio(d.logo_url) || `${SITIO_URL}/icon-512.png` },
       contentDescription: { defaultValue: { language: 'es-CL', value: d.barberia_nombre } },
     },
     hexBackgroundColor: colorValido(d.color_primario),
@@ -296,7 +315,7 @@ Deno.serve(async (req) => {
   // Webhook de la base: actualizar sellos del pase.
   const secretoWebhook = req.headers.get('x-webhook-secret')
   if (secretoWebhook !== null) {
-    if (secretoWebhook !== Deno.env.get('WEBHOOK_SECRET')) return new Response('No autorizado', { status: 401 })
+    if (!secretoValido(secretoWebhook, Deno.env.get('WEBHOOK_SECRET'))) return new Response('No autorizado', { status: 401 })
 
     const tabla = typeof cuerpo.table === 'string' ? cuerpo.table : 'tarjetas_fidelidad'
     if (tabla === 'barberias' || tabla === 'personalizacion') {

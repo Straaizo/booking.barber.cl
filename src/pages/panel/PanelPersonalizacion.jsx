@@ -387,12 +387,22 @@ export function PanelPersonalizacion() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
+  // Los datos se recargan solos cuando cambian servicios u horarios en otra
+  // pantalla del panel: si hay cambios sin guardar acá se conservan (la vista
+  // previa igual toma los servicios/horarios nuevos de `barberia`).
+  const formRef = useRef(null)
+  const formGuardadoRef = useRef(null)
+  formRef.current = form
+  formGuardadoRef.current = formGuardado
+
   useEffect(() => {
-    if (barberia) {
-      const inicial = formularioDesdeBarberia(barberia)
-      setForm(inicial)
-      setFormGuardado(JSON.stringify(inicial))
-    }
+    if (!barberia) return
+    const sinCambiosPendientes =
+      formRef.current === null || JSON.stringify(formRef.current) === formGuardadoRef.current
+    if (!sinCambiosPendientes) return
+    const inicial = formularioDesdeBarberia(barberia)
+    setForm(inicial)
+    setFormGuardado(JSON.stringify(inicial))
   }, [barberia])
 
   // Cada cambio en el formulario se manda al iframe de la vista previa por

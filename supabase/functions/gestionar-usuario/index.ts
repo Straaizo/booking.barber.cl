@@ -28,7 +28,7 @@
 // Desplegar con: supabase functions deploy gestionar-usuario
 // (requiere tener corrido antes supabase/sql/000_schema.sql en el proyecto).
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@2.109.0'
 
 // Nunca `Access-Control-Allow-Origin: *` acá: esta función hace cambios
 // reales (crea/borra cuentas), así que solo el propio dominio de la app
@@ -123,6 +123,19 @@ async function generarUsuarioServidor(
   return usuario
 }
 
+// Errores hacia el cliente sin detalles internos (constraints, mensajes de
+// Auth/PostgREST); el detalle queda solo en los logs de la función.
+function mensajePublico(error: { message?: string; code?: string } | null, contexto: string) {
+  console.error(contexto, error?.code ?? '', error?.message ?? '')
+  if (error?.code === '23505') return 'Ese barbero ya tiene una cuenta.'
+  if (error?.code === 'weak_password') return 'La contraseña es muy débil. Usa una más larga o variada.'
+  return 'No pudimos completar la acción. Intenta de nuevo.'
+}
+
+function nombreValido(nombre: unknown): nombre is string {
+  return typeof nombre === 'string' && nombre.trim().length >= 2 && nombre.trim().length <= 80
+}
+
 Deno.serve(async (req) => {
   const corsHeaders = encabezadosCors(req.headers.get('Origin'))
   const responder = (cuerpo: unknown, estado = 200) => jsonResponse(corsHeaders, cuerpo, estado)
@@ -181,7 +194,7 @@ Deno.serve(async (req) => {
         return responder({ error: 'Esta cuenta tiene un perfil real — no se puede eliminar así.' }, 403)
       }
       const { error } = await clienteAdmin.auth.admin.deleteUser(datosUsuario.user.id)
-      if (error) return responder({ error: error.message }, 400)
+      if (error) return responder({ error: mensajePublico(error, 'eliminar_cuenta_huerfana') }, 400)
       return responder({ ok: true })
     }
 
@@ -212,6 +225,7 @@ Deno.serve(async (req) => {
     if (accion === 'crear_dueno') {
       if (!esSuperadmin) return responder({ error: 'No autorizado.' }, 403)
       const { barberiaId, nombre, password } = body
+      if (!nombreValido(nombre)) return responder({ error: 'El nombre debe tener entre 2 y 80 caracteres.' }, 400)
       if (passwordEsDebil(password)) {
         return responder({ error: `La contraseña debe tener al menos ${LARGO_MINIMO_PASSWORD} caracteres.` }, 400)
       }
@@ -222,7 +236,7 @@ Deno.serve(async (req) => {
         password,
         email_confirm: true,
       })
-      if (errorCrear) return responder({ error: errorCrear.message }, 400)
+      if (errorCrear) return responder({ error: mensajePublico(errorCrear, 'crear cuenta') }, 400)
 
       const { error: errorFila } = await clienteAdmin.from('usuarios').insert({
         id: creado.user.id,
@@ -236,7 +250,7 @@ Deno.serve(async (req) => {
       if (errorFila) {
         // Si falla la fila de `usuarios`, no dejar una cuenta de Auth huérfana.
         await clienteAdmin.auth.admin.deleteUser(creado.user.id)
-        return responder({ error: errorFila.message }, 400)
+        return responder({ error: mensajePublico(errorFila, 'crear fila usuarios') }, 400)
       }
 
       return responder({ usuarioId: creado.user.id, usuario })
@@ -250,6 +264,7 @@ Deno.serve(async (req) => {
       if (!esSuperadmin && !(esDueno && quienLlama.barberia_id === barberiaId)) {
         return responder({ error: 'No autorizado.' }, 403)
       }
+      if (!nombreValido(nombre)) return responder({ error: 'El nombre debe tener entre 2 y 80 caracteres.' }, 400)
       if (passwordEsDebil(password)) {
         return responder({ error: `La contraseña debe tener al menos ${LARGO_MINIMO_PASSWORD} caracteres.` }, 400)
       }
@@ -260,7 +275,7 @@ Deno.serve(async (req) => {
         password,
         email_confirm: true,
       })
-      if (errorCrear) return responder({ error: errorCrear.message }, 400)
+      if (errorCrear) return responder({ error: mensajePublico(errorCrear, 'crear cuenta') }, 400)
 
       const { error: errorFila } = await clienteAdmin.from('usuarios').insert({
         id: creado.user.id,
@@ -273,7 +288,7 @@ Deno.serve(async (req) => {
       })
       if (errorFila) {
         await clienteAdmin.auth.admin.deleteUser(creado.user.id)
-        return responder({ error: errorFila.message }, 400)
+        return responder({ error: mensajePublico(errorFila, 'crear fila usuarios') }, 400)
       }
 
       return responder({ usuarioId: creado.user.id, usuario })
@@ -301,7 +316,7 @@ Deno.serve(async (req) => {
       }
 
       const { error } = await clienteAdmin.auth.admin.updateUserById(usuarioId, { password })
-      if (error) return responder({ error: error.message }, 400)
+      if (error) return responder({ error: mensajePublico(error, 'resetear_password') }, 400)
       return responder({ ok: true })
     }
 
@@ -334,12 +349,13 @@ Deno.serve(async (req) => {
       // Borra la cuenta de Auth — la fila de `usuarios` se va sola por el
       // `on delete cascade` de `usuarios.id -> auth.users.id` (000_schema.sql).
       const { error } = await clienteAdmin.auth.admin.deleteUser(usuarioId)
-      if (error) return responder({ error: error.message }, 400)
+      if (error) return responder({ error: mensajePublico(error, 'eliminar_cuenta') }, 400)
       return responder({ ok: true })
     }
 
-    return responder({ error: 'Acción no reconocida: ' + accion }, 400)
+    return responder({ error: 'Acción no reconocida.' }, 400)
   } catch (error) {
-    return responder({ error: error instanceof Error ? error.message : 'Error inesperado.' }, 500)
+    console.error('gestionar-usuario', error)
+    return responder({ error: 'Error inesperado. Intenta de nuevo.' }, 500)
   }
 })

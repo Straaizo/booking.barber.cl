@@ -106,9 +106,9 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow">' : ''}
 }
 
 export default async function handler(req, res) {
-  const host = req.headers.host
-  const proto = req.headers['x-forwarded-proto'] || 'https'
-  const origen = `${proto}://${host}`
+  // Origen solo de hosts conocidos (no de headers que pueda manipular el cliente).
+  const host = req.headers.host || ''
+  const origen = /^(www\.)?bookingbarber\.cl$|\.vercel\.app$/.test(host) ? `https://${host}` : 'https://bookingbarber.cl'
   const userAgent = req.headers['user-agent'] || ''
   const pathSolicitado = req.query.path || '/'
 

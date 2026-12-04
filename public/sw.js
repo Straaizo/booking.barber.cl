@@ -33,7 +33,9 @@ self.addEventListener('push', (evento) => {
 
 self.addEventListener('notificationclick', (evento) => {
   evento.notification.close()
-  const url = new URL(evento.notification.data?.url || '/login', self.location.origin).href
+  // Solo rutas del propio sitio: un payload con URL externa abre /login.
+  const destino = new URL(evento.notification.data?.url || '/login', self.location.origin)
+  const url = destino.origin === self.location.origin ? destino.href : `${self.location.origin}/login`
 
   evento.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((ventanas) => {

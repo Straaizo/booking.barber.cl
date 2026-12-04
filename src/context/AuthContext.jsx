@@ -242,8 +242,14 @@ export function AuthProvider({ children }) {
     }
     // Antes de `cerrarSesion()`: borrar la fila necesita el JWT de esta sesión.
     await desactivarPush().catch(() => {})
-    await cerrarSesion()
-    queryClient.clear()
+    try {
+      await cerrarSesion()
+    } catch {
+      // Sin red el cierre global falla: al menos se borra la sesión de este equipo.
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
+    } finally {
+      queryClient.clear()
+    }
   }
 
   // "Ver como" es una vista previa que solo el dueño puede activar sobre su

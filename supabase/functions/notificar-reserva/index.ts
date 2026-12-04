@@ -13,7 +13,7 @@
 // Desplegar con: supabase functions deploy notificar-reserva --no-verify-jwt
 // (el webhook no manda un JWT de usuario; la autenticación es el secreto).
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@2.109.0'
 import webpush from 'npm:web-push@3.6.7'
 
 const ROL_ADMIN = 2
@@ -33,14 +33,24 @@ webpush.setVapidDetails(
   Deno.env.get('VAPID_PRIVATE_KEY')!
 )
 
+// Comparación en tiempo constante (no revela por tiempos cuántos caracteres coinciden).
+function secretoValido(recibido: string | null, esperado: string | undefined) {
+  if (!recibido || !esperado) return false
+  const a = new TextEncoder().encode(recibido)
+  const b = new TextEncoder().encode(esperado)
+  let diferencia = a.length ^ b.length
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diferencia |= (a[i] ?? 0) ^ (b[i] ?? 0)
+  return diferencia === 0
+}
+
 Deno.serve(async (req) => {
-  if (req.headers.get('x-webhook-secret') !== Deno.env.get('WEBHOOK_SECRET')) {
+  if (!secretoValido(req.headers.get('x-webhook-secret'), Deno.env.get('WEBHOOK_SECRET'))) {
     return new Response('No autorizado', { status: 401 })
   }
 
   try {
-    const { type, table, record: reserva } = await req.json()
-    if (type !== 'INSERT' || table !== 'reservas' || reserva?.estado !== 'confirmada') {
+    const { type, table, record } = await req.json()
+    if (type !== 'INSERT' || table !== 'reservas' || !Number.isInteger(record?.id)) {
       return new Response('Ignorado', { status: 200 })
     }
 
@@ -49,13 +59,26 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     )
 
-    const { data: destinatarios, error: errorUsuarios } = await clienteAdmin
-      .from('usuarios')
-      .select('id, rol_id')
-      .eq('barberia_id', reserva.barberia_id)
-      .or(`rol_id.eq.${ROL_ADMIN},barbero_id.eq.${reserva.barbero_id}`)
-    if (errorUsuarios) throw errorUsuarios
-    if (!destinatarios?.length) return new Response('Sin destinatarios', { status: 200 })
+    // Los datos se leen de la base, no del payload del webhook.
+    const { data: reserva } = await clienteAdmin
+      .from('reservas')
+      .select('id, barberia_id, barbero_id, cliente_nombre, servicio_nombre_snapshot, fecha_hora, estado')
+      .eq('id', record.id)
+      .maybeSingle()
+    if (!reserva || reserva.estado !== 'confirmada') return new Response('Ignorado', { status: 200 })
+
+    const [duenos, barberoAsignado] = await Promise.all([
+      clienteAdmin.from('usuarios').select('id, rol_id').eq('barberia_id', reserva.barberia_id).eq('rol_id', ROL_ADMIN),
+      clienteAdmin
+        .from('usuarios')
+        .select('id, rol_id')
+        .eq('barberia_id', reserva.barberia_id)
+        .eq('barbero_id', reserva.barbero_id),
+    ])
+    if (duenos.error) throw duenos.error
+    if (barberoAsignado.error) throw barberoAsignado.error
+    const destinatarios = [...(duenos.data ?? []), ...(barberoAsignado.data ?? [])]
+    if (!destinatarios.length) return new Response('Sin destinatarios', { status: 200 })
 
     const { data: suscripciones, error: errorSuscripciones } = await clienteAdmin
       .from('suscripciones_push')
@@ -98,7 +121,7 @@ Deno.serve(async (req) => {
         if (estado === 404 || estado === 410) {
           await clienteAdmin.from('suscripciones_push').delete().eq('id', suscripcion.id)
         } else {
-          console.error('Fallo enviando push', suscripcion.id, error)
+          console.error('Fallo enviando push', suscripcion.id, (error as { statusCode?: number }).statusCode)
         }
       }
     })

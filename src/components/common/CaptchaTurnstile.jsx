@@ -41,6 +41,7 @@ export function CaptchaTurnstile({ onToken, onError }) {
         if (!activo || !contenedor.current) return
         widgetId = turnstile.render(contenedor.current, {
           sitekey: SITE_KEY,
+          action: 'reserva',
           appearance: 'interaction-only',
           language: 'es',
           callback: (token) => onToken(token),

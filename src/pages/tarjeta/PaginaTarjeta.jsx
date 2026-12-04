@@ -22,7 +22,7 @@ function BotonGoogleWallet({ token }) {
     setCargando(true)
     try {
       const { data, error: errorFuncion } = await supabase.functions.invoke('google-wallet-tarjeta', { body: { token } })
-      if (errorFuncion || !data?.url) throw errorFuncion ?? new Error('Sin link')
+      if (errorFuncion || !data?.url?.startsWith('https://pay.google.com/')) throw errorFuncion ?? new Error('Sin link')
       window.location.href = data.url
     } catch {
       setError('No pudimos abrir Google Wallet. Intenta de nuevo en un momento.')
