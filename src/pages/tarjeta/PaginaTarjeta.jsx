@@ -32,20 +32,17 @@ function BotonGoogleWallet({ token }) {
 
   return (
     <div>
+      {/* Botón oficial de Google (es-419), sin modificar: solo se escala manteniendo su proporción. */}
       <button
         type="button"
         onClick={agregar}
         disabled={cargando}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-white/20 bg-black px-5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+        aria-busy={cargando}
+        className="block w-full rounded-full p-2 transition-opacity hover:opacity-90 disabled:opacity-60"
       >
-        <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-          <rect x="2" y="5" width="20" height="4" rx="2" fill="#4285F4" />
-          <rect x="2" y="9" width="20" height="4" rx="2" fill="#34A853" />
-          <rect x="2" y="13" width="20" height="4" rx="2" fill="#FBBC04" />
-          <rect x="2" y="15" width="20" height="5" rx="2.5" fill="#EA4335" />
-        </svg>
-        {cargando ? 'Abriendo Google Wallet…' : 'Agregar a Google Wallet'}
+        <img src="/wallet/agregar-google-wallet.svg" alt="Agregar a la Billetera de Google" className="h-auto w-full" />
       </button>
+      {cargando && <p className="mt-1 text-center text-xs text-gris-calido-400">Abriendo Google Wallet…</p>}
       {error && (
         <p role="alert" className="mt-2 text-center text-xs text-red-300">
           {error}

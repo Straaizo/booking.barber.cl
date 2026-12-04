@@ -5,6 +5,9 @@
 //      link "Guardar en Google Wallet" (JWT firmado con la cuenta de servicio).
 //   2) Database Webhook en UPDATE de `tarjetas_fidelidad` (header
 //      x-webhook-secret): actualiza los sellos del pase ya guardado.
+//   3) Database Webhook en UPDATE de `barberias` o `personalizacion` (mismo
+//      header): si cambió nombre, logo o color de marca, actualiza la clase
+//      de esa barbería — Google lo refleja en todos sus pases guardados.
 //
 // Secretos requeridos (supabase secrets set ...):
 //   GOOGLE_WALLET_ISSUER_ID — Issuer ID de Google Pay & Wallet Console.
@@ -28,16 +31,18 @@ const API_WALLET = 'https://walletobjects.googleapis.com/walletobjects/v1'
 const COLOR_POR_DEFECTO = '#a85c32'
 
 type CuentaServicio = { client_email: string; private_key: string }
-type DatosTarjeta = {
+type Marca = {
+  barberia_id: number
+  barberia_nombre: string
+  logo_url: string | null
+  color_primario: string | null
+}
+type DatosTarjeta = Marca & {
   tarjeta_id: number
   token: string
   cliente_nombre: string
   sellos: number
   canjes: number
-  barberia_id: number
-  barberia_nombre: string
-  logo_url: string | null
-  color_primario: string | null
   sellos_meta: number
   premio: string
 }
@@ -147,12 +152,26 @@ async function cargarTarjeta(filtro: { token?: string; id?: number }): Promise<D
   }
 }
 
+async function cargarMarca(barberiaId: number): Promise<Marca | null> {
+  const [{ data: barberia }, { data: marca }] = await Promise.all([
+    supabase.from('barberias').select('nombre, logo_url, estado_id').eq('id', barberiaId).maybeSingle(),
+    supabase.from('personalizacion').select('color_primario').eq('barberia_id', barberiaId).maybeSingle(),
+  ])
+  if (!barberia || barberia.estado_id !== 1) return null
+  return {
+    barberia_id: barberiaId,
+    barberia_nombre: barberia.nombre,
+    logo_url: barberia.logo_url,
+    color_primario: marca?.color_primario ?? null,
+  }
+}
+
 // ---------- Pase (clase por barbería + objeto por cliente) ----------
-const idClase = (d: DatosTarjeta) => `${ISSUER_ID}.barberia_${d.barberia_id}`
+const idClase = (d: Marca) => `${ISSUER_ID}.barberia_${d.barberia_id}`
 const idObjeto = (d: DatosTarjeta) => `${ISSUER_ID}.tarjeta_${d.tarjeta_id}`
 const colorValido = (c: string | null) => (c && /^#[0-9a-fA-F]{6}$/.test(c) ? c : COLOR_POR_DEFECTO)
 
-function clase(d: DatosTarjeta) {
+function clase(d: Marca) {
   return {
     id: idClase(d),
     issuerName: d.barberia_nombre.slice(0, 20),
@@ -235,6 +254,29 @@ async function actualizarPase(d: DatosTarjeta, cuenta: CuentaServicio) {
   return 'actualizado'
 }
 
+async function actualizarClase(m: Marca, cuenta: CuentaServicio) {
+  const acceso = await tokenAccesoGoogle(cuenta)
+  const { id: _id, ...campos } = clase(m)
+  const respuesta = await fetch(`${API_WALLET}/loyaltyClass/${encodeURIComponent(idClase(m))}`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${acceso}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(campos),
+  })
+  // 404: ningún cliente de esta barbería guardó todavía su tarjeta; la clase
+  // se creará con la marca vigente cuando el primero lo haga.
+  if (respuesta.status === 404) return 'sin-clase'
+  if (!respuesta.ok) throw new Error(`Wallet ${respuesta.status}`)
+  return 'clase-actualizada'
+}
+
+// Webhook de `barberias` / `personalizacion`: solo interesa si cambió la marca.
+function barberiaConMarcaCambiada(tabla: string, registro: Record<string, unknown>, anterior?: Record<string, unknown>) {
+  const campos = tabla === 'barberias' ? ['nombre', 'logo_url'] : ['color_primario']
+  if (anterior && campos.every((c) => anterior[c] === registro[c])) return null
+  const id = Number(tabla === 'barberias' ? registro.id : registro.barberia_id)
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
 Deno.serve(async (req) => {
   const origen = req.headers.get('origin')
   const cors = encabezadosCors(origen)
@@ -255,6 +297,26 @@ Deno.serve(async (req) => {
   const secretoWebhook = req.headers.get('x-webhook-secret')
   if (secretoWebhook !== null) {
     if (secretoWebhook !== Deno.env.get('WEBHOOK_SECRET')) return new Response('No autorizado', { status: 401 })
+
+    const tabla = typeof cuerpo.table === 'string' ? cuerpo.table : 'tarjetas_fidelidad'
+    if (tabla === 'barberias' || tabla === 'personalizacion') {
+      const barberiaId = barberiaConMarcaCambiada(
+        tabla,
+        (cuerpo.record ?? {}) as Record<string, unknown>,
+        cuerpo.old_record as Record<string, unknown> | undefined
+      )
+      if (!barberiaId) return json({ ok: true, omitido: 'sin cambios de marca' }, 200)
+      try {
+        const marca = await cargarMarca(barberiaId)
+        if (!marca) return json({ ok: true, omitido: 'barbería no disponible' }, 200)
+        return json({ ok: true, resultado: await actualizarClase(marca, cuenta) }, 200)
+      } catch (error) {
+        console.error('Error actualizando clase', error)
+        return json({ error: 'No se pudo actualizar la clase' }, 500)
+      }
+    }
+    if (tabla !== 'tarjetas_fidelidad') return json({ ok: true, omitido: 'tabla no soportada' }, 200)
+
     const registro = cuerpo.record as { id?: number; sellos?: number; canjes?: number } | undefined
     const anterior = cuerpo.old_record as { sellos?: number; canjes?: number } | undefined
     if (!registro?.id) return json({ ok: true, omitido: 'sin registro' }, 200)
