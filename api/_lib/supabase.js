@@ -29,7 +29,7 @@ export async function buscarBarberiaPorSlug(slug) {
   try {
     const { data, error } = await cliente
       .from('barberias')
-      .select('nombre, direccion, logo_url, personalizacion(eslogan)')
+      .select('nombre, direccion, logo_url, personalizacion(eslogan, color_primario, color_header, tema)')
       .eq('slug', slug)
       .abortSignal(controlador.signal)
       .maybeSingle()
@@ -40,6 +40,9 @@ export async function buscarBarberiaPorSlug(slug) {
       direccion: data.direccion || '',
       logo_url: data.logo_url || null,
       eslogan: data.personalizacion?.eslogan || '',
+      color_primario: data.personalizacion?.color_primario || null,
+      color_header: data.personalizacion?.color_header || null,
+      tema: data.personalizacion?.tema || 'claro',
     }
   } catch {
     return null

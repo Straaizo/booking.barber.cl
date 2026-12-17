@@ -23,17 +23,32 @@ import { ImageResponse } from '@vercel/og'
 import { buscarBarberiaPorSlug } from './_lib/supabase.js'
 import { BARBERIA_DEMO } from './_lib/demo.js'
 import { quitarEmojis } from './_lib/texto.js'
+import { esClaro, hexValido, legibleSobre } from './_lib/color.js'
 
 export const config = { runtime: 'edge' }
 
 const ANCHO = 1200
 const ALTO = 630
 
-const COLOR_FONDO = '#1c1b19' // --color-negro-barbero
-const COLOR_TEXTO = '#f3eee3' // --color-hueso
-const COLOR_ACENTO = '#dd9569' // --color-cobre-claro (texto cobre sobre fondo oscuro)
-const COLOR_MARCA = '#8b847a' // --color-gris-calido-400
-const COLOR_PUNTO = '#a85c32' // --color-cobre
+// Sin personalización se usan los colores de la plataforma; con ella, los
+// mismos que ve el cliente en el encabezado de la página de la barbería
+// (`color_header`, o negro si no eligió uno) y su color de marca.
+const FONDO_DEFECTO = '#1c1b19' // --color-negro-barbero
+const MARCA_DEFECTO = '#a85c32' // --color-cobre
+
+function paleta(datos) {
+  const fondo = hexValido(datos?.color_header) || FONDO_DEFECTO
+  const marca = hexValido(datos?.color_primario) || MARCA_DEFECTO
+  const claro = esClaro(fondo)
+  return {
+    fondo,
+    texto: claro ? '#1c1b19' : '#f3eee3',
+    tenue: claro ? 'rgba(28,27,25,0.6)' : 'rgba(243,238,227,0.6)',
+    // El color de marca tal cual puede no leerse sobre el fondo (ej. azul
+    // sobre azul oscuro): se aclara u oscurece lo justo.
+    acento: legibleSobre(marca, fondo),
+  }
+}
 
 function h(type, props, ...children) {
   return { type, props: { ...props, children: children.length <= 1 ? children[0] : children } }
@@ -46,20 +61,38 @@ function tamanoNombre(nombre) {
   return 38
 }
 
-function marca() {
+function marca(colores) {
   return h(
     'div',
     { style: { display: 'flex', alignItems: 'center', gap: 10 } },
-    h('div', { style: { display: 'flex', width: 8, height: 8, borderRadius: 999, background: COLOR_PUNTO } }),
+    h('div', { style: { display: 'flex', width: 8, height: 8, borderRadius: 999, background: colores.acento } }),
     h(
       'div',
-      { style: { display: 'flex', fontSize: 22, letterSpacing: 3, textTransform: 'uppercase', color: COLOR_MARCA } },
+      { style: { display: 'flex', fontSize: 22, letterSpacing: 3, textTransform: 'uppercase', color: colores.tenue } },
       'bookingbarber.cl'
     )
   )
 }
 
-function lienzo({ nombre, descripcion, logoUrl }) {
+// Fila de sellos vacíos (la vista previa nunca muestra los de un cliente);
+// el último, relleno, es el premio.
+function filaSellos(cantidad, colores) {
+  const circulos = Array.from({ length: cantidad }, (_, i) =>
+    h('div', {
+      style: {
+        display: 'flex',
+        width: 46,
+        height: 46,
+        borderRadius: 999,
+        border: `3px solid ${colores.acento}`,
+        background: i === cantidad - 1 ? colores.acento : 'transparent',
+      },
+    })
+  )
+  return h('div', { style: { display: 'flex', gap: 16, marginTop: 40 } }, ...circulos)
+}
+
+function lienzo({ nombre, descripcion, logoUrl, colores, etiqueta, sellos }) {
   const hijosFila = []
 
   if (logoUrl) {
@@ -75,7 +108,7 @@ function lienzo({ nombre, descripcion, logoUrl }) {
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: 20,
-            background: COLOR_TEXTO,
+            background: '#f3eee3',
             overflow: 'hidden',
           },
         },
@@ -99,13 +132,35 @@ function lienzo({ nombre, descripcion, logoUrl }) {
           fontSize: tamanoNombre(nombre),
           fontWeight: 600,
           lineHeight: 1.15,
-          color: COLOR_TEXTO,
+          color: colores.texto,
         },
       },
       nombre
     ),
   ]
-  if (descripcion) {
+  if (etiqueta) {
+    hijosTexto.push(
+      h(
+        'div',
+        { style: { display: 'flex', marginTop: 22 } },
+        h(
+          'div',
+          {
+            style: {
+              display: 'flex',
+              padding: '8px 22px',
+              borderRadius: 999,
+              background: colores.acento,
+              color: colores.fondo,
+              fontSize: 28,
+              fontWeight: 600,
+            },
+          },
+          etiqueta
+        )
+      )
+    )
+  } else if (descripcion) {
     hijosTexto.push(
       h(
         'div',
@@ -119,7 +174,7 @@ function lienzo({ nombre, descripcion, logoUrl }) {
             marginTop: 22,
             fontSize: 30,
             fontWeight: 400,
-            color: COLOR_ACENTO,
+            color: colores.acento,
           },
         },
         descripcion
@@ -130,6 +185,9 @@ function lienzo({ nombre, descripcion, logoUrl }) {
     h('div', { style: { display: 'flex', flexDirection: 'column', width: anchoColumna } }, ...hijosTexto)
   )
 
+  const arriba = [h('div', { style: { display: 'flex', width: '100%', alignItems: 'center', gap: 32 } }, ...hijosFila)]
+  if (sellos) arriba.push(filaSellos(sellos, colores))
+
   return h(
     'div',
     {
@@ -137,15 +195,19 @@ function lienzo({ nombre, descripcion, logoUrl }) {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
+        position: 'relative',
         width: '100%',
         height: '100%',
         padding: '72px',
-        background: COLOR_FONDO,
+        background: colores.fondo,
         fontFamily: 'Fraunces',
       },
     },
-    h('div', { style: { display: 'flex', width: '100%', alignItems: 'center', gap: 32 } }, ...hijosFila),
-    marca()
+    h('div', { style: { display: 'flex', flexDirection: 'column' } }, ...arriba),
+    marca(colores),
+    h('div', {
+      style: { display: 'flex', position: 'absolute', left: 0, right: 0, bottom: 0, height: 14, background: colores.acento },
+    })
   )
 }
 
@@ -168,6 +230,12 @@ export default async function handler(request) {
   let nombre = 'Booking Barber'
   let descripcion = 'Reservas online para barberías chilenas'
   let logoUrl = null
+  let colores = paleta(null)
+  const etiqueta = esTarjeta ? 'Tarjeta de fidelización' : null
+  // Solo para la fila de sellos de la tarjeta; acotado para no generar
+  // variantes sin límite de la misma imagen.
+  const sellosPedidos = Number.parseInt(url.searchParams.get('sellos'), 10)
+  const sellos = esTarjeta && sellosPedidos >= 3 ? Math.min(sellosPedidos, 12) : 0
 
   if (slug === 'demo') {
     nombre = BARBERIA_DEMO.nombre
@@ -176,7 +244,8 @@ export default async function handler(request) {
     const datos = await buscarBarberiaPorSlug(slug)
     if (datos) {
       nombre = datos.nombre
-      descripcion = esTarjeta ? 'Tarjeta de fidelización' : datos.eslogan || datos.direccion || 'Reserva tu hora online'
+      descripcion = datos.eslogan || datos.direccion || 'Reserva tu hora online'
+      colores = paleta(datos)
       // Solo logos del Storage propio: el servidor no descarga URLs arbitrarias.
       const prefijoStorage = `${process.env.SUPABASE_URL}/storage/v1/object/public/imagenes-barberias/`
       logoUrl = datos.logo_url?.startsWith(prefijoStorage) ? datos.logo_url : null
@@ -201,7 +270,7 @@ export default async function handler(request) {
   }
 
   try {
-    return new ImageResponse(lienzo({ nombre, descripcion, logoUrl }), {
+    return new ImageResponse(lienzo({ nombre, descripcion, logoUrl, colores, etiqueta, sellos }), {
       width: ANCHO,
       height: ALTO,
       fonts,
@@ -211,7 +280,7 @@ export default async function handler(request) {
     // El logo puede ser una URL rota, un formato que Satori no soporta, o no
     // cargar a tiempo — nunca dejar caer la imagen entera por eso: se
     // reintenta sin logo, solo tipografía.
-    return new ImageResponse(lienzo({ nombre, descripcion, logoUrl: null }), {
+    return new ImageResponse(lienzo({ nombre, descripcion, logoUrl: null, colores, etiqueta, sellos }), {
       width: ANCHO,
       height: ALTO,
       fonts,

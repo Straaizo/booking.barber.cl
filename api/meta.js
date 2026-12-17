@@ -80,7 +80,7 @@ function metaTarjeta(origen, token, datos) {
       155
     ),
     url: `${origen}/tarjeta/${token}`,
-    imagen: `${origen}/api/og?slug=${encodeURIComponent(datos.slug)}&tarjeta=1`,
+    imagen: `${origen}/api/og?slug=${encodeURIComponent(datos.slug)}&tarjeta=1&sellos=${datos.sellos_meta}`,
     alt: `Tarjeta de fidelización de ${datos.nombre}`,
     noindex: true,
   }
