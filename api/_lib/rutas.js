@@ -39,6 +39,10 @@ export function clasificarRuta(pathname) {
     return { tipo: 'barberia', slug: segundo.toLowerCase() }
   }
 
+  if (primero === 'tarjeta' && segmentos.length === 2 && /^[0-9a-f]{32}$/.test(segundo)) {
+    return { tipo: 'tarjeta', token: segundo }
+  }
+
   if (primero === 'panel' || primero === 'tarjeta') return { tipo: 'privado' }
   if (segmentos.length === 1 && (primero === 'login' || primero === 'admin' || primero === '_preview-barberia')) {
     return { tipo: 'privado' }

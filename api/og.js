@@ -163,6 +163,7 @@ async function cargarFuentes() {
 export default async function handler(request) {
   const url = new URL(request.url)
   const slug = url.searchParams.get('slug')
+  const esTarjeta = url.searchParams.get('tarjeta') === '1'
 
   let nombre = 'Booking Barber'
   let descripcion = 'Reservas online para barberías chilenas'
@@ -175,7 +176,7 @@ export default async function handler(request) {
     const datos = await buscarBarberiaPorSlug(slug)
     if (datos) {
       nombre = datos.nombre
-      descripcion = datos.eslogan || datos.direccion || 'Reserva tu hora online'
+      descripcion = esTarjeta ? 'Tarjeta de fidelización' : datos.eslogan || datos.direccion || 'Reserva tu hora online'
       // Solo logos del Storage propio: el servidor no descarga URLs arbitrarias.
       const prefijoStorage = `${process.env.SUPABASE_URL}/storage/v1/object/public/imagenes-barberias/`
       logoUrl = datos.logo_url?.startsWith(prefijoStorage) ? datos.logo_url : null
@@ -185,7 +186,7 @@ export default async function handler(request) {
       // pruebe — eso es una forma barata de hacer gastar cómputo sin límite
       // variando el slug en la URL. Redirige a la imagen genérica, que sí
       // converge en una sola URL cacheada fuerte.
-      return Response.redirect(`${url.origin}/api/og`, 302)
+      return Response.redirect(`${url.origin}/og-inicio.jpg`, 302)
     }
   }
 

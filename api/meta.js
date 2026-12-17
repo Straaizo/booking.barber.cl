@@ -23,7 +23,7 @@
 // No es un problema porque el home no tiene contenido dinámico: sus
 // etiquetas están fijas y duplicadas a mano en index.html, IDÉNTICAS a
 // `metaGenerico()` acá abajo — si se cambia una, hay que cambiar la otra.
-import { buscarBarberiaPorSlug } from './_lib/supabase.js'
+import { buscarBarberiaPorSlug, buscarTarjetaPorToken } from './_lib/supabase.js'
 import { clasificarRuta } from './_lib/rutas.js'
 import { escaparHtml, truncar } from './_lib/texto.js'
 import { BARBERIA_DEMO } from './_lib/demo.js'
@@ -39,34 +39,50 @@ const RASTREADORES =
   /facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Discordbot|Pinterest|Googlebot|Bingbot|Applebot|SkypeUriPreview|vkShare|redditbot/i
 
 const SITIO = 'bookingbarber.cl'
-const TITULO_HOME = 'Booking Barber — Reservas online para tu barbería'
+const TITULO_HOME = 'Booking Barber | Reservas online para tu barbería'
 const DESCRIPCION_HOME =
-  'Tu propia página, tus servicios, tus horarios, tus barberos — todo en un solo lugar. Sin apps que instalar.'
+  'Tu propia página con tus servicios, horarios y barberos en un solo lugar. Tus clientes reservan sin instalar nada.'
 
 function metaGenerico(origen, noindex) {
   return {
     titulo: TITULO_HOME,
     descripcion: DESCRIPCION_HOME,
     url: `${origen}/`,
-    imagen: `${origen}/api/og`,
-    alt: 'Booking Barber — Reservas online para barberías chilenas',
+    imagen: `${origen}/og-inicio.jpg`,
+    alt: 'Booking Barber, reservas online para barberías chilenas',
     noindex,
   }
 }
 
 function descripcionDesdeDatos(datos) {
   if (datos.eslogan) return datos.eslogan
-  return `Reserva tu hora en ${datos.nombre}${datos.direccion ? `, ${datos.direccion}` : ''} — agenda simple, sin WhatsApp.`
+  return `Reserva tu hora en ${datos.nombre}${datos.direccion ? `, ${datos.direccion}` : ''}. Agenda simple, sin WhatsApp.`
 }
 
 function metaBarberia(origen, slug, datos) {
   return {
-    titulo: truncar(`${datos.nombre} — Reserva tu hora online`, 60),
+    titulo: truncar(`${datos.nombre} | Reserva tu hora online`, 60),
     descripcion: truncar(descripcionDesdeDatos(datos), 155),
     url: `${origen}/${slug}`,
     imagen: `${origen}/api/og?slug=${encodeURIComponent(slug)}`,
-    alt: `${datos.nombre} — Booking Barber`,
+    alt: `${datos.nombre} en Booking Barber`,
     noindex: false,
+  }
+}
+
+// Sin nombre del cliente ni sellos: la vista previa se reenvía y queda en
+// caché. noindex igual que el resto de rutas privadas.
+function metaTarjeta(origen, token, datos) {
+  return {
+    titulo: truncar(`Tarjeta de fidelización · ${datos.nombre}`, 70),
+    descripcion: truncar(
+      `Junta ${datos.sellos_meta} sellos en ${datos.nombre} y gana ${datos.premio.toLowerCase()}. Revisa tus sellos y reserva tu próxima hora.`,
+      155
+    ),
+    url: `${origen}/tarjeta/${token}`,
+    imagen: `${origen}/api/og?slug=${encodeURIComponent(datos.slug)}&tarjeta=1`,
+    alt: `Tarjeta de fidelización de ${datos.nombre}`,
+    noindex: true,
   }
 }
 
@@ -135,6 +151,9 @@ export default async function handler(req, res) {
   } else if (ruta.tipo === 'barberia') {
     const datos = await buscarBarberiaPorSlug(ruta.slug)
     meta = datos ? metaBarberia(origen, ruta.slug, datos) : metaGenerico(origen, false)
+  } else if (ruta.tipo === 'tarjeta') {
+    const datos = await buscarTarjetaPorToken(ruta.token)
+    meta = datos ? metaTarjeta(origen, ruta.token, datos) : metaGenerico(origen, true)
   } else if (ruta.tipo === 'privado' || ruta.tipo === 'no-encontrado') {
     meta = metaGenerico(origen, true)
   } else {

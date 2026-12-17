@@ -48,6 +48,33 @@ export async function buscarBarberiaPorSlug(slug) {
   }
 }
 
+// Para la previsualización del link de una tarjeta de sellos. Usa la misma
+// RPC pública que la página de la tarjeta, pero devuelve solo datos de la
+// barbería y del programa: nunca el nombre del cliente ni sus sellos, que no
+// deben quedar en la vista previa (se reenvía y los rastreadores la cachean).
+export async function buscarTarjetaPorToken(token) {
+  const controlador = new AbortController()
+  const temporizador = setTimeout(() => controlador.abort(), TIMEOUT_MS)
+  try {
+    const { data, error } = await cliente
+      .rpc('tarjeta_fidelidad_publica', { p_token: token })
+      .abortSignal(controlador.signal)
+
+    const fila = data?.[0]
+    if (error || !fila) return null
+    return {
+      nombre: fila.barberia_nombre,
+      slug: fila.barberia_slug,
+      sellos_meta: fila.sellos_meta,
+      premio: fila.premio || 'Corte gratis',
+    }
+  } catch {
+    return null
+  } finally {
+    clearTimeout(temporizador)
+  }
+}
+
 // Para el sitemap: igual que arriba, la política `barberias_publico` (RLS)
 // ya filtra por `estado_id = 1` sola — nunca hay que acordarse de excluir a
 // mano una barbería inactiva/suspendida/pendiente, es imposible que se cuele
