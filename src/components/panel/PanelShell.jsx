@@ -12,6 +12,7 @@ import { HoverLink } from '../common/HoverLink'
 import { IconoCuenta } from '../common/IconoCuenta'
 import { IconoSalir } from './IconosNav'
 import { AvisoAppMovil } from './AvisoAppMovil'
+import { ToastActualizada } from './AvisosActualizacion'
 
 const NOMBRES_ROL = { 1: 'Superadmin', 2: 'Administrador', 3: 'Barbero' }
 
@@ -294,6 +295,8 @@ export function PanelShell({ secciones, children, ancho = 'normal', rutaCuenta }
           ))}
         </div>
       </nav>
+
+      {!hayNueva && <ToastActualizada />}
 
       {/* Aviso de versión nueva: sobre la barra inferior en el celular,
           abajo a la derecha en PC. */}
