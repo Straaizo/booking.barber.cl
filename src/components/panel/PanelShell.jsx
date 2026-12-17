@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useQueryClient } from '@tanstack/react-query'
@@ -122,6 +122,21 @@ export function PanelShell({ secciones, children, ancho = 'normal', rutaCuenta }
   useEffect(() => {
     setMenuAbierto(false)
   }, [pathname])
+
+  // Con versión nueva pendiente, el cambio de sección es el momento seguro
+  // para traerla: la recarga abre directo la sección elegida.
+  const hayNuevaRef = useRef(hayNueva)
+  useEffect(() => {
+    hayNuevaRef.current = hayNueva
+  }, [hayNueva])
+  const primeraRuta = useRef(true)
+  useEffect(() => {
+    if (primeraRuta.current) {
+      primeraRuta.current = false
+      return
+    }
+    if (hayNuevaRef.current) actualizarApp()
+  }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function salir() {
     setMenuAbierto(false)

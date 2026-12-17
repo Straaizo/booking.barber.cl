@@ -116,6 +116,29 @@ h3 {
   }
 }
 
+/* Panel y app instalada: sin rebote (el gesto de actualizar es propio, ver
+   usePullToRefresh) y saltos de sección instantáneos, como en una app. */
+html.modo-panel,
+html.app-instalada {
+  overscroll-behavior-y: none;
+  scroll-behavior: auto;
+}
+html.modo-panel body,
+html.app-instalada body {
+  overscroll-behavior-y: none;
+}
+
+/* iOS 26, app instalada: WebKit a veces arranca con el área visible más baja
+   que la pantalla (deja una franja como si estuviera la barra de Safari) y no
+   la corrige hasta el primer scroll. Un documento de al menos el alto de la
+   pantalla hace que iOS entregue el alto completo; el min() evita que con la
+   barra de estado opaca la página quede con scroll de sobra. */
+@media (display-mode: standalone) {
+  html {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top)));
+  }
+}
+
 /* Cursor propio en desktop con puntero fino; en touch se conserva el cursor nativo */
 @media (hover: hover) and (pointer: fine) {
   .tiene-cursor-propio,

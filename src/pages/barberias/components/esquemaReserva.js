@@ -6,13 +6,18 @@ import { nombreTieneLenguajeInapropiado } from '../../../utils/lenguajeInapropia
 // son los 8 dígitos siguientes, y cada tecla que no sea un número se
 // descarta antes de llegar a este esquema. Así que acá solo queda validar
 // la forma final: exactamente "9" + 8 dígitos.
-export const esquemaDatosCliente = z.object({
-  cliente_nombre: z
+const parteDelNombre = (vacio) =>
+  z
     .string()
     .trim()
-    .min(2, 'Ingresa tu nombre completo')
-    .max(80, 'Nombre demasiado largo')
-    .refine((valor) => !nombreTieneLenguajeInapropiado(valor), 'Ingresa tu nombre real, sin garabatos ni groserías.'),
+    .min(2, vacio)
+    .max(40, 'Demasiado largo')
+    .refine((valor) => /\p{L}/u.test(valor), vacio)
+    .refine((valor) => !nombreTieneLenguajeInapropiado(valor), 'Ingresa tu nombre real, sin garabatos ni groserías.')
+
+export const esquemaDatosCliente = z.object({
+  cliente_nombre: parteDelNombre('Ingresa tu nombre'),
+  cliente_apellido: parteDelNombre('Ingresa tu apellido'),
   cliente_telefono: z
     .string()
     .regex(/^9\d{8}$/, 'Ingresa tus 8 dígitos después del 9')

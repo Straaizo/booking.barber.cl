@@ -6,6 +6,7 @@ import { Loader } from '../components/common/Loader'
 import { ROL_BARBERO, ROL_ADMIN, ROL_SUPERADMIN } from '../utils/roles'
 import { ES_APP_INSTALADA } from '../services/pushService'
 import { AvisoGirarTelefono } from '../components/common/AvisoGirarTelefono'
+import { PantallaError } from '../components/common/PantallaError'
 
 // `Home` es la única página que se carga sin lazy — es la puerta de entrada
 // más visitada (bookingbarber.cl) y no vale la pena el viaje de red extra
@@ -70,6 +71,7 @@ function RedirigirBarberiaSinPrefijo() {
 
 const router = createBrowserRouter([
   {
+    errorElement: <PantallaError />,
     element: (
       <>
         {/* Cada pantalla nueva abre arriba (antes heredaba el scroll de la
@@ -177,9 +179,5 @@ const router = createBrowserRouter([
 ])
 
 export function AppRouter() {
-  // v7_startTransition es una bandera de <RouterProvider>, no de
-  // createBrowserRouter — evita el warning en consola, no cambia nada visible
-  // (React Router ya recomienda activarla desde ahora, antes de que sea
-  // obligatoria en v7).
-  return <RouterProvider router={router} future={{ v7_startTransition: true }} />
+  return <RouterProvider router={router} />
 }

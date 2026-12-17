@@ -24,16 +24,19 @@ function refrescarTrasCambio(queryClient, barberoId) {
   queryClient.invalidateQueries({ queryKey: ['horas_atencion_presencial'] })
   queryClient.invalidateQueries({ queryKey: ['resumen_mes'] })
   queryClient.invalidateQueries({ queryKey: ['avance_meta_barberia'] })
+  queryClient.invalidateQueries({ queryKey: ['clientes_frecuentes'] })
+  queryClient.invalidateQueries({ queryKey: ['tarjetas_fidelidad'] })
 }
 
 export function useRegistrarAtencionPresencial(barberoId) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ servicioId, inicio, nombre }) => {
+    mutationFn: async ({ servicioId, inicio, nombre, telefono }) => {
       const { data, error } = await supabase.rpc('registrar_atencion_presencial', {
         p_servicio_id: servicioId,
         p_inicio: inicio,
         p_nombre: nombre || null,
+        p_telefono: telefono || null,
       })
       if (error) throw error
       return data

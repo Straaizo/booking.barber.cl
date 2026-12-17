@@ -35,7 +35,9 @@ export function PasoDatos({ resumen, onConfirmar, enviando, onVolver, requiereCa
 
   // El token del captcha sirve una sola vez: tras cada intento (salga bien o
   // mal) se remonta el widget para tener uno nuevo si hay que reintentar.
-  async function enviar(datos) {
+  async function enviar({ cliente_apellido, ...datos }) {
+    // La base guarda un solo campo: "Nombre Apellido".
+    datos = { ...datos, cliente_nombre: `${datos.cliente_nombre} ${cliente_apellido}`.replace(/\s+/g, ' ').trim() }
     try {
       await onConfirmar(requiereCaptcha ? { ...datos, captcha: tokenCaptcha } : datos)
     } catch {
@@ -62,20 +64,42 @@ export function PasoDatos({ resumen, onConfirmar, enviando, onVolver, requiereCa
       </div>
 
       <form onSubmit={handleSubmit(enviar)} className="mt-8 flex flex-col gap-6">
-        <label className="flex flex-col gap-2">
-          <span className="versalitas text-xs text-[var(--pb-texto-terciario)]">Nombre</span>
-          <input
-            {...register('cliente_nombre')}
-            type="text"
-            placeholder="Tu nombre"
-            className="min-h-11 border-b border-[var(--pb-borde)] bg-transparent py-2 text-base text-[var(--pb-texto)] outline-none transition-colors focus:border-cobre"
-          />
-          {errors.cliente_nombre && (
-            <span role="alert" className="text-xs text-red-700">
-              {errors.cliente_nombre.message}
-            </span>
-          )}
-        </label>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <label className="flex flex-col gap-2">
+            <span className="versalitas text-xs text-[var(--pb-texto-terciario)]">Nombre</span>
+            <input
+              {...register('cliente_nombre')}
+              type="text"
+              autoComplete="given-name"
+              autoCapitalize="words"
+              enterKeyHint="next"
+              placeholder="Tu nombre"
+              className="min-h-11 border-b border-[var(--pb-borde)] bg-transparent py-2 text-base text-[var(--pb-texto)] outline-none transition-colors focus:border-cobre"
+            />
+            {errors.cliente_nombre && (
+              <span role="alert" className="text-xs text-red-700">
+                {errors.cliente_nombre.message}
+              </span>
+            )}
+          </label>
+          <label className="flex flex-col gap-2">
+            <span className="versalitas text-xs text-[var(--pb-texto-terciario)]">Apellido</span>
+            <input
+              {...register('cliente_apellido')}
+              type="text"
+              autoComplete="family-name"
+              autoCapitalize="words"
+              enterKeyHint="next"
+              placeholder="Tu apellido"
+              className="min-h-11 border-b border-[var(--pb-borde)] bg-transparent py-2 text-base text-[var(--pb-texto)] outline-none transition-colors focus:border-cobre"
+            />
+            {errors.cliente_apellido && (
+              <span role="alert" className="text-xs text-red-700">
+                {errors.cliente_apellido.message}
+              </span>
+            )}
+          </label>
+        </div>
 
         <label className="flex flex-col gap-2">
           <span className="versalitas text-xs text-[var(--pb-texto-terciario)]">Celular</span>

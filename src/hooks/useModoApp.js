@@ -32,32 +32,34 @@ if (typeof window !== 'undefined') {
 // inicio del iPhone) solo en el panel, sin tocar las páginas públicas.
 export function useModoApp() {
   useEffect(() => {
-    const link = document.createElement('link')
-    link.rel = 'manifest'
-    link.href = '/site.webmanifest'
-    document.head.appendChild(link)
+    // Instalada, todo esto ya quedó aplicado al arrancar (ver modoInstalado.js).
+    let link = document.querySelector('link[rel="manifest"]')
+    const linkAgregado = !link
+    if (linkAgregado) {
+      link = document.createElement('link')
+      link.rel = 'manifest'
+      link.href = '/site.webmanifest'
+      document.head.appendChild(link)
+    }
 
     const viewport = document.querySelector('meta[name="viewport"]')
     const viewportOriginal = viewport?.getAttribute('content')
-    viewport?.setAttribute('content', `${viewportOriginal}, viewport-fit=cover`)
+    const viewportCambiado = Boolean(viewportOriginal) && !viewportOriginal.includes('viewport-fit')
+    if (viewportCambiado) viewport.setAttribute('content', `${viewportOriginal}, viewport-fit=cover`)
 
     // Sin el "rebote" de iOS al tirar hacia abajo: la página queda quieta y
     // el gesto de actualizar solo muestra su ícono (ver usePullToRefresh).
-    const raiz = document.documentElement
-    raiz.style.overscrollBehaviorY = 'none'
-    document.body.style.overscrollBehaviorY = 'none'
     // El scroll suave global (index.css, pensado para los anclas de la página
     // pública) haría que cada cambio de sección "viaje" animado hasta arriba;
     // en el panel el salto tiene que ser instantáneo, como en una app.
-    raiz.style.scrollBehavior = 'auto'
+    const raiz = document.documentElement
+    raiz.classList.add('modo-panel')
 
     registrarServiceWorker()
     return () => {
-      link.remove()
-      if (viewportOriginal) viewport.setAttribute('content', viewportOriginal)
-      raiz.style.overscrollBehaviorY = ''
-      document.body.style.overscrollBehaviorY = ''
-      raiz.style.scrollBehavior = ''
+      if (linkAgregado) link.remove()
+      if (viewportCambiado) viewport.setAttribute('content', viewportOriginal)
+      raiz.classList.remove('modo-panel')
     }
   }, [])
 }

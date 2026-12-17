@@ -87,8 +87,8 @@ function Estadistica({ valor, etiqueta, destacado = false }) {
 
 function ComoFunciona({ meta, premio }) {
   const pasos = [
-    ['Atiendes al cliente', 'Al marcar su reserva como atendida, se suma un sello solo.'],
-    ['Le envías su tarjeta', 'Desde la lista, por WhatsApp. Él ve sus sellos en un link.'],
+    ['Le entregas su tarjeta', 'Desde "Sin tarjeta" eliges a quién dársela y se la envías por WhatsApp.'],
+    ['Confirmas su asistencia', 'Si ya tiene tarjeta, cada visita confirmada suma un sello sola.'],
     [`Completa ${meta} sellos`, `Aparece "Premio listo" y canjeas: ${premio}.`],
   ]
   return (
@@ -639,8 +639,7 @@ export function PanelFidelidad({ esDueno = false }) {
                 <div className={`${TARJETA_BLANCA} p-6 text-center`}>
                   <p className="font-medium text-negro-barbero">Aún no hay clientes con tarjeta</p>
                   <p className="mx-auto mt-1 max-w-md text-sm text-gris-calido-500">
-                    Se crean solas al atender a un cliente con la tarjeta activa. También puedes entregarla ahora a tus
-                    clientes que ya vinieron.
+                    Entrégala desde la pestaña "Sin tarjeta" a los clientes que ya atendiste.
                   </p>
                   {sinTarjeta.length > 0 && (
                     <button

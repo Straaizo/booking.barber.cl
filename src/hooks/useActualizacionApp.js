@@ -7,11 +7,12 @@ const CLAVE_RECARGA = 'booking_barber_recarga_version'
 // plano días enteros con el código viejo en memoria. Compara la versión con
 // la que se compiló este JS (`__VERSION_APP__`, ver vite.config.js) con la
 // publicada en `/version.json`.
-// - Al abrir o volver a la app: si hay versión nueva se recarga sola, antes
-//   de que la persona alcance a usarla. La sesión se mantiene (vive en el
-//   almacenamiento del teléfono, no en la página), no hay que volver a entrar.
-// - Mientras se está usando (revisión cada 15 min): solo se avisa, para no
-//   recargar en medio de algo que la persona esté escribiendo.
+// - Al abrir la app (carga en frío): si hay versión nueva se recarga sola,
+//   antes de que la persona alcance a usarla.
+// - Al volver a la app o durante el uso: NUNCA recarga en ese momento (antes
+//   lo hacía y se perdía lo que estaba a medias, ej. al volver de WhatsApp
+//   tras enviar una tarjeta). Solo avisa, y se actualiza en el siguiente
+//   cambio de sección (ver PanelShell), un momento en que no hay nada abierto.
 export function useActualizacionApp() {
   const [hayNueva, setHayNueva] = useState(false)
 
@@ -43,7 +44,7 @@ export function useActualizacionApp() {
       }
     }
 
-    const alCambiarVisibilidad = () => revisar(true)
+    const alCambiarVisibilidad = () => revisar(false)
     revisar(true)
     const intervalo = setInterval(() => revisar(false), CADA_CUANTO_MS)
     document.addEventListener('visibilitychange', alCambiarVisibilidad)

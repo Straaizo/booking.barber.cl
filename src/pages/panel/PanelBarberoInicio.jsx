@@ -147,6 +147,8 @@ function TarjetaSinReserva({ barberiaId, barberoId }) {
   const [servicioId, setServicioId] = useState(null)
   const [inicio, setInicio] = useState(null)
   const [nombre, setNombre] = useState('')
+  const [apellido, setApellido] = useState('')
+  const [telefono, setTelefono] = useState('')
   const [registrada, setRegistrada] = useState(null)
 
   const { data: servicios } = useServiciosDeBarberia(barberiaId, barberoId)
@@ -173,12 +175,20 @@ function TarjetaSinReserva({ barberiaId, barberoId }) {
     setServicioId(null)
     setInicio(null)
     setNombre('')
+    setApellido('')
+    setTelefono('')
     registrar.reset()
   }
 
   async function alRegistrar() {
     try {
-      const id = await registrar.mutateAsync({ servicioId, inicio, nombre: nombre.trim() })
+      const nombreCompleto = `${nombre} ${apellido}`.replace(/\s+/g, ' ').trim()
+      const id = await registrar.mutateAsync({
+        servicioId,
+        inicio,
+        nombre: nombreCompleto,
+        telefono: telefono ? `9${telefono}` : '',
+      })
       setRegistrada({ id, servicio: nombreUniforme(servicio?.nombre ?? ''), inicio })
       cerrar()
     } catch {
@@ -195,6 +205,7 @@ function TarjetaSinReserva({ barberiaId, barberoId }) {
     }
   }
 
+  const telefonoIncompleto = telefono.length > 0 && telefono.length < 8
   const precio = servicio ? (ofertaVigente(servicio) ? servicio.precio_oferta : servicio.precio_clp) : null
   const pregunta = 'mb-2 text-[14px] font-semibold text-negro-barbero'
   const chip = (activa) =>
@@ -302,17 +313,52 @@ function TarjetaSinReserva({ barberiaId, barberoId }) {
             )}
 
             {inicio && (
-              <label className="flex flex-col gap-2">
-                <span className={pregunta.replace('mb-2 ', '')}>Nombre del cliente (opcional)</span>
-                <input
-                  type="text"
-                  value={nombre}
-                  onChange={(e) => setNombre(e.target.value)}
-                  maxLength={80}
-                  placeholder="Cliente presencial"
-                  className="min-h-11 rounded-xl border border-gris-calido-200 px-3 text-base text-negro-barbero outline-none focus:border-cobre"
-                />
-              </label>
+              <div className="flex flex-col gap-3">
+                <p className={pregunta.replace('mb-2 ', '')}>
+                  Datos del cliente <span className="font-normal text-gris-calido-500">(opcional)</span>
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                    maxLength={40}
+                    autoCapitalize="words"
+                    aria-label="Nombre"
+                    placeholder="Nombre"
+                    className="min-h-11 min-w-0 rounded-xl border border-gris-calido-200 px-3 text-base text-negro-barbero outline-none focus:border-cobre"
+                  />
+                  <input
+                    type="text"
+                    value={apellido}
+                    onChange={(e) => setApellido(e.target.value)}
+                    maxLength={40}
+                    autoCapitalize="words"
+                    aria-label="Apellido"
+                    placeholder="Apellido"
+                    className="min-h-11 min-w-0 rounded-xl border border-gris-calido-200 px-3 text-base text-negro-barbero outline-none focus:border-cobre"
+                  />
+                </div>
+                <div className="flex min-h-11 items-center gap-2 rounded-xl border border-gris-calido-200 px-3 focus-within:border-cobre">
+                  <span className="numeros-tabulares shrink-0 text-base text-gris-calido-500">+56 9</span>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    aria-label="Celular"
+                    placeholder="1234 5678"
+                    value={telefono.length > 4 ? `${telefono.slice(0, 4)} ${telefono.slice(4)}` : telefono}
+                    onChange={(e) => setTelefono(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                    className="numeros-tabulares min-w-0 flex-1 bg-transparent text-base text-negro-barbero outline-none"
+                  />
+                </div>
+                <p className="text-[13px] text-gris-calido-500">
+                  {telefono
+                    ? telefonoIncompleto
+                      ? 'Faltan dígitos del celular.'
+                      : 'La visita se suma a ese cliente (y a su tarjeta de sellos, si tiene).'
+                    : 'Sin datos queda como "Cliente presencial".'}
+                </p>
+              </div>
             )}
 
             {registrar.error && (
@@ -332,7 +378,7 @@ function TarjetaSinReserva({ barberiaId, barberoId }) {
               <button
                 type="button"
                 onClick={alRegistrar}
-                disabled={!servicioId || !inicio || registrar.isPending}
+                disabled={!servicioId || !inicio || telefonoIncompleto || registrar.isPending}
                 className="min-h-12 flex-[2] rounded-xl bg-negro-barbero px-4 text-[15px] font-semibold text-hueso disabled:opacity-50"
               >
                 {registrar.isPending

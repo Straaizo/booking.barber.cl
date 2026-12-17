@@ -6,6 +6,11 @@ import { queryClient } from './services/queryClient'
 import { AppRouter } from './routes/AppRouter'
 import { Cursor } from './components/common/Cursor'
 import { AuthProvider } from './context/AuthContext'
+import { activarRecuperacionDeVersion } from './services/recuperacionVersion'
+import { prepararAppInstalada } from './services/modoInstalado'
+
+prepararAppInstalada()
+activarRecuperacionDeVersion()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

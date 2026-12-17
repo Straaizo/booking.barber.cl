@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../../services/supabaseClient'
 
-// Tarjeta de sellos (ver 20261203000000_tarjeta_sellos.sql): los sellos los
-// suma la base sola al marcar una reserva como atendida; acá solo se lee,
-// se configura el programa (dueño) y se canjea el premio.
+// Tarjeta de sellos (ver 20261203000000_tarjeta_sellos.sql y
+// 20261217000000_sellos_manual_y_presencial.sql): la tarjeta se entrega a mano;
+// desde ahí la base suma el sello sola al marcar una reserva como atendida.
 
 export const PROGRAMA_POR_DEFECTO = { activo: 0, sellos_meta: 10, premio: 'Corte gratis' }
 
