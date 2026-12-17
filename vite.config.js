@@ -22,7 +22,6 @@ export default defineConfig({
   define: {
     __VERSION_APP__: JSON.stringify(VERSION_APP),
   },
-  assetsInclude: ['**/*.glb'],
   build: {
     rollupOptions: {
       output: {

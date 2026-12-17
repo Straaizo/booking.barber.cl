@@ -11,8 +11,6 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.22",
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
     "@supabase/supabase-js": "^2.109.0",
     "@tanstack/react-query": "^5.101.4",
     "@vercel/og": "1.0.0",
@@ -22,7 +20,6 @@
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.84.0",
     "react-router-dom": "^7.18.8",
-    "three": "^0.187.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

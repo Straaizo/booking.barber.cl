@@ -1,86 +1,43 @@
-import { Button } from '../common/Button'
-import { HoverLink } from '../common/HoverLink'
-import { SectionRule } from '../common/SectionRule'
-import { TextReveal } from '../animations/TextReveal'
-import { ScrollReveal } from '../animations/ScrollReveal'
 import { linkWhatsApp } from '../../utils/formatos'
+import { AlEntrar, Pill } from '../../pages/Home/components/Chat'
 
 const NUMERO_WHATSAPP_CONTACTO = import.meta.env.VITE_WHATSAPP_CONTACTO
 
-export function Footer({ showModelCredit = false }) {
+const ENLACE_PIE = 'inline-flex min-h-11 items-center rounded-sm hover:text-lp-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lp-copper-2'
+
+export function Footer() {
   return (
-    <footer className="bg-negro-barbero pb-8 pt-20 text-hueso md:pt-28">
-      <div className="px-6 md:px-10">
-        <ScrollReveal>
-          <HoverLink
-            href="/"
-            className="font-display text-2xl font-semibold italic tracking-tight text-hueso"
-          >
-            booking<span className="text-cobre-claro">.</span>barber.cl
-          </HoverLink>
-        </ScrollReveal>
-        <TextReveal
-          texto="¿Qué esperas para llevar tu barbería al siguiente nivel?"
-          as="h2"
-          className="mt-6 max-w-3xl font-display text-4xl font-light leading-[1.05] tracking-tight md:text-6xl"
-        />
+    <footer className="px-[clamp(20px,4vw,48px)] pb-8 pt-[72px] md:pt-24">
+      <AlEntrar className="mx-auto max-w-[900px] text-center">
+        <h2 className="lp-h2">
+          ¿Qué esperas para llevar tu barbería <em className="lp-enfasis">al siguiente nivel?</em>
+        </h2>
         {NUMERO_WHATSAPP_CONTACTO && (
-          <ScrollReveal delay={0.15} className="mt-8">
-            <Button
-              href={linkWhatsApp(
-                NUMERO_WHATSAPP_CONTACTO,
-                'Hola, quiero información sobre booking.barber.cl para mi barbería'
-              )}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Contáctanos
-            </Button>
-          </ScrollReveal>
+          <Pill
+            href={linkWhatsApp(NUMERO_WHATSAPP_CONTACTO, 'Hola, quiero información sobre booking.barber.cl para mi barbería')}
+            target="_blank"
+            rel="noreferrer"
+            variante="oscuro"
+            className="mt-8"
+          >
+            Escríbenos por WhatsApp
+          </Pill>
         )}
-      </div>
+      </AlEntrar>
 
-      <div className="mt-20 md:mt-28">
-        <SectionRule indice="—" texto="Emia Studios" tono="claro" />
-      </div>
-
-      <div className="mt-8 flex flex-col gap-4 px-6 text-xs text-gris-calido-400 md:flex-row md:items-center md:justify-between md:px-10">
-        <div className="flex gap-6">
-          <HoverLink href="#como-funciona" className="versalitas">
+      <div className="lp-contenido mt-20 flex flex-col gap-3 border-t border-lp-line pt-6 text-[13px] text-lp-muted sm:flex-row sm:items-center sm:justify-between md:mt-28">
+        <nav aria-label="Pie de página" className="flex flex-wrap items-center gap-x-2">
+          <span>booking.barber.cl</span>
+          <span aria-hidden="true">·</span>
+          <a href="#como-funciona" className={ENLACE_PIE}>
             Cómo funciona
-          </HoverLink>
-          <HoverLink href="#planes" className="versalitas">
+          </a>
+          <span aria-hidden="true">·</span>
+          <a href="#planes" className={ENLACE_PIE}>
             Planes
-          </HoverLink>
-        </div>
-
-        <p className="versalitas">
-          Un proyecto de <span className="text-gris-calido-200">Emia Studios</span>
-          {showModelCredit && (
-            <>
-              {' '}
-              · Modelo 3D "Barbers Pole" por{' '}
-              <a
-                href="https://sketchfab.com/HPrendering"
-                target="_blank"
-                rel="noreferrer"
-                className="underline decoration-gris-calido-400 hover:text-gris-calido-200"
-              >
-                Vinny Passmore
-              </a>{' '}
-              (
-              <a
-                href="https://creativecommons.org/licenses/by/4.0/"
-                target="_blank"
-                rel="noreferrer"
-                className="underline decoration-gris-calido-400 hover:text-gris-calido-200"
-              >
-                CC BY 4.0
-              </a>
-              )
-            </>
-          )}
-        </p>
+          </a>
+        </nav>
+        <p>Un proyecto de Emia Studios</p>
       </div>
     </footer>
   )

@@ -1,43 +1,17 @@
-import { HoverLink } from '../common/HoverLink'
-import { IconoInstagram } from '../common/IconoInstagram'
-import { IconoWhatsApp } from '../common/IconoWhatsApp'
-import { linkWhatsApp } from '../../utils/formatos'
-
-// Mismo número que ya usa el footer y la sección de planes — una sola
-// fuente de verdad en el `.env`, no un número duplicado a mano acá.
-const NUMERO_WHATSAPP_CONTACTO = import.meta.env.VITE_WHATSAPP_CONTACTO
+import { Pill } from '../../pages/Home/components/Chat'
 
 export function Header() {
   return (
-    <header className="flex items-center justify-between px-6 py-6 md:px-10 md:py-8">
-      <HoverLink
+    <header className="mx-auto flex max-w-[1344px] items-center justify-between gap-4 px-[clamp(20px,4vw,48px)] py-5">
+      <a
         href="/"
-        className="font-display text-xl font-semibold italic tracking-tight text-negro-barbero"
+        className="inline-flex min-h-11 items-center font-lp-serif text-2xl italic tracking-tight text-lp-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lp-copper-2"
       >
-        booking<span className="text-cobre-texto">.</span>barber.cl
-      </HoverLink>
-      <div className="flex items-center gap-6">
-        <a
-          href="https://www.instagram.com/booking.barber.cl"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Síguenos en Instagram"
-          className="text-gris-calido-700 transition-colors hover:text-cobre-texto"
-        >
-          <IconoInstagram className="h-7 w-7" />
-        </a>
-        {NUMERO_WHATSAPP_CONTACTO && (
-          <a
-            href={linkWhatsApp(NUMERO_WHATSAPP_CONTACTO, 'Hola, quiero saber más de booking.barber.cl')}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Escríbenos por WhatsApp"
-            className="text-gris-calido-700 transition-colors hover:text-cobre-texto"
-          >
-            <IconoWhatsApp className="h-7 w-7" />
-          </a>
-        )}
-      </div>
+        booking.barber.cl
+      </a>
+      <Pill href="#planes" variante="secundario" compacto>
+        Ver planes
+      </Pill>
     </header>
   )
 }

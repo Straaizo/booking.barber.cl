@@ -22,6 +22,20 @@
   --color-gris-calido-500: #6b6459;
   --color-gris-calido-700: #4a453f;
 
+  /* Landing (bookingbarber.cl): paleta y tipografías propias, solo para Home */
+  --font-lp-serif: "DM Serif Display", ui-serif, Georgia, serif;
+  --font-lp-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-lp-cream: #f2ede3;
+  --color-lp-sand: #e8e2d7;
+  --color-lp-line: #d9d0c2;
+  --color-lp-ink: #1e1c1b;
+  --color-lp-ink-2: #3a3532;
+  --color-lp-muted: #5e5650;
+  --color-lp-muted-d: #a59c90;
+  --color-lp-copper: #7a4425;
+  --color-lp-copper-2: #a0582f;
+  --color-lp-copper-3: #d08a5e;
+
   /* Firma de movimiento: misma curva de entrada en todo el sitio */
   --ease-entrada: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-salida: cubic-bezier(0.7, 0, 0.84, 0);

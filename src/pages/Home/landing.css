@@ -1,0 +1,241 @@
+/* Lenguaje visual de la landing (concepto "Conversación"). Los colores viven
+   en @theme (index.css, prefijo lp-); acá solo tipografía y ritmo. */
+
+@layer components {
+  .lp {
+    font-family: var(--font-lp-sans);
+    background-color: var(--color-lp-cream);
+    color: var(--color-lp-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .lp-seccion {
+    padding: 72px clamp(20px, 4vw, 48px);
+  }
+  @media (min-width: 768px) {
+    .lp-seccion {
+      padding-block: 96px;
+    }
+  }
+
+  .lp-contenido {
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+
+  .lp-h1,
+  .lp-h2,
+  .lp-h3 {
+    font-family: var(--font-lp-serif);
+    font-weight: 400;
+    margin: 0;
+  }
+  .lp-h1 {
+    font-size: clamp(52px, 6.6vw, 96px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+  .lp-h2 {
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+  }
+  .lp-h3 {
+    font-size: clamp(30px, 3.4vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+
+  /* Palabra de énfasis: itálica cobre (más claro sobre fondo oscuro) */
+  .lp-enfasis {
+    font-style: italic;
+    color: var(--color-lp-copper-2);
+  }
+  .lp-oscuro .lp-enfasis {
+    color: var(--color-lp-copper-3);
+  }
+
+  .lp-cuerpo {
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  @media (min-width: 768px) {
+    .lp-cuerpo {
+      font-size: 18px;
+    }
+  }
+
+  .lp-eyebrow {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-lp-copper-2);
+  }
+}
+
+/* Fuera de capa a propósito: index.css fija `h1, h2, h3 { font-family }` sin
+   capa, que le gana a cualquier regla o utilidad dentro de @layer. */
+.lp :is(h1, h2, h3) {
+  font-family: var(--font-lp-serif);
+  font-weight: 400;
+}
+
+/* ---------- Teléfono 3D de "Cómo funciona" (CSS 3D puro) ---------- */
+.tel-escena {
+  perspective: 1600px;
+  perspective-origin: 50% 40%;
+}
+.tel-flota {
+  transform-style: preserve-3d;
+  animation: tel-flotar 6s ease-in-out infinite;
+}
+.tel-sombra {
+  width: 260px;
+  height: 36px;
+  margin: 34px auto 0;
+  border-radius: 50%;
+  background: rgba(30, 28, 27, 0.55);
+  filter: blur(18px);
+  animation: tel-sombra 6s ease-in-out infinite;
+}
+.tel-pausado .tel-flota,
+.tel-pausado .tel-sombra,
+.tel-pausado .tel-progreso {
+  animation-play-state: paused;
+}
+@keyframes tel-flotar {
+  0%, 100% { transform: translateY(0) rotateZ(-1.2deg); }
+  50% { transform: translateY(-18px) rotateZ(1.2deg); }
+}
+@keyframes tel-sombra {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(0.82); opacity: 0.35; }
+}
+
+.tel-cuerpo {
+  position: relative;
+  width: 300px;
+  height: 620px;
+  margin-inline: auto;
+  transform-style: preserve-3d;
+  transition: transform 1.3s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.tel-cara {
+  position: absolute;
+  inset: 0;
+  border-radius: 46px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.tel-frente {
+  transform: translateZ(7px);
+  background: #0d0c0b;
+  box-shadow: inset 0 0 0 2px #5a544b, inset 0 0 0 5px #121110;
+}
+.tel-pantalla {
+  position: absolute;
+  inset: 10px;
+  overflow: hidden;
+  border-radius: 37px;
+  /* En 3D, overflow + border-radius deja escapar el contenido por las esquinas */
+  clip-path: inset(0 round 37px);
+  background: #f2ede3;
+}
+.tel-isla {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 86px;
+  height: 25px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #0d0c0b;
+  z-index: 3;
+}
+.tel-reflejo {
+  position: absolute;
+  inset: 10px;
+  border-radius: 37px;
+  pointer-events: none;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 38%);
+  z-index: 4;
+}
+.tel-trasera {
+  transform: rotateY(180deg) translateZ(7px);
+  background: linear-gradient(155deg, #2c2925, #1b1a18 55%, #26231f);
+  box-shadow: inset 0 0 0 2px #3d3832;
+}
+.tel-camara {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  width: 104px;
+  height: 104px;
+  border-radius: 30px;
+  background: #1a1816;
+  box-shadow: inset 0 0 0 1.5px #3f3a33;
+}
+.tel-lente {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%, #3a4450 0 18%, #0b0b0c 42%, #23211e 70%);
+  box-shadow: 0 0 0 3px #2c2925;
+}
+.tel-capa {
+  position: absolute;
+  inset: 0;
+  border-radius: 46px;
+  background: #2a2723;
+  box-shadow: inset 0 0 0 1px #4a453e;
+}
+
+.tel-pop {
+  animation: tel-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes tel-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.tel-cae {
+  animation: tel-cae 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes tel-cae {
+  from { opacity: 0; transform: translateY(-40px); }
+  to { opacity: 1; transform: none; }
+}
+.tel-anillo {
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid #a0582f;
+  animation: tel-anillo 0.7s ease-out both;
+  pointer-events: none;
+}
+@keyframes tel-anillo {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.35); }
+}
+.tel-progreso {
+  animation: tel-llenar linear both;
+}
+@keyframes tel-llenar {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tel-flota,
+  .tel-sombra,
+  .tel-pop,
+  .tel-cae,
+  .tel-anillo,
+  .tel-progreso {
+    animation: none;
+  }
+  .tel-cuerpo {
+    transition: none;
+  }
+}

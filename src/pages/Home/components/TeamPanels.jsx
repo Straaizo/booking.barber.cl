@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { SectionRule } from '../../../components/common/SectionRule'
-import { ScrollReveal } from '../../../components/animations/ScrollReveal'
 import { Interruptor } from '../../../components/panel/Interruptor'
-import { EASE_ENTRADA, DURACION_BASE } from '../../../components/animations/easing'
+import { EASE_ENTRADA } from '../../../components/animations/easing'
+import { AlEntrar, Burbuja } from './Chat'
 
 const NAV_DUENO = ['Reservas', 'Barberos', 'Servicios', 'Horarios', 'Personalización']
 const NAV_BARBERO = ['Reservas', 'Horarios', 'Servicios']
@@ -227,87 +226,72 @@ const VISTAS = [
   },
 ]
 
-function Anotacion({ texto, indice }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: 16 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: DURACION_BASE, ease: EASE_ENTRADA, delay: indice * 0.12 }}
-      className="flex items-center gap-3"
-    >
-      <span className="h-px w-8 shrink-0 bg-cobre" />
-      <p className="max-w-[15rem] text-sm text-gris-calido-700">{texto}</p>
-    </motion.div>
-  )
-}
-
-// Antes eran dos secciones (una por rol). Se fusionaron en un solo bloque
-// con un selector — la misma información, en un scroll-stop menos: nadie
-// necesita ver dos pantallas completas para entender "el dueño ve esto, el
-// barbero ve aquello", con un botón alcanza.
-export function TeamPanels() {
+// Continúa la conversación de la sección oscura: pregunta, respuesta y el
+// panel real en una tarjeta clara, con selector segmentado entre las dos vistas.
+export function PanelesEquipo() {
   const [activa, setActiva] = useState(0)
   const vista = VISTAS[activa]
 
   return (
-    <section className="px-6 py-20 md:px-10 md:py-28">
-      <SectionRule indice="— 03" texto="Tu equipo, su panel" tono="oscuro" />
+    <div className="flex flex-col gap-3">
+      <AlEntrar>
+        <Burbuja lado="izq" className="bg-lp-ink-2 text-lp-cream">
+          <p className="text-[15px] leading-snug md:text-base">¿Mis barberos ven todo?</p>
+        </Burbuja>
+      </AlEntrar>
+      <AlEntrar indice={1}>
+        <Burbuja lado="der" className="bg-lp-cream text-lp-ink">
+          <p className="text-[15px] leading-snug md:text-base">
+            No. Tú ves todo; cada barbero, solo lo suyo. Ninguno entra al panel del otro, ni por accidente.
+          </p>
+        </Burbuja>
+      </AlEntrar>
 
-      <ScrollReveal className="mt-14 max-w-2xl">
-        <h2 className="font-display text-3xl font-light leading-tight tracking-tight md:text-5xl">
-          Tú ves todo. <em className="not-italic text-cobre-texto">Cada barbero, solo lo suyo.</em>
-        </h2>
-        <p className="mt-4 max-w-lg text-gris-calido-700">
-          Ninguno entra al panel del otro — ni por accidente.
-        </p>
-      </ScrollReveal>
-
-      <div className="mt-10 flex gap-2">
-        {VISTAS.map((v, indice) => (
-          <button
-            key={v.clave}
-            type="button"
-            onClick={() => setActiva(indice)}
-            className={`versalitas rounded-full border px-4 py-2 text-xs transition-colors ${
-              activa === indice
-                ? 'border-cobre bg-cobre text-hueso'
-                : 'border-gris-calido-200 text-gris-calido-700 hover:border-cobre/50'
-            }`}
-          >
-            {v.etiqueta}
-          </button>
-        ))}
-      </div>
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={vista.clave}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3, ease: EASE_ENTRADA }}
+      <AlEntrar indice={2} className="mt-3 rounded-[28px] bg-lp-cream p-3 text-lp-ink sm:p-5">
+        <div
+          role="group"
+          aria-label="Elegir vista del panel"
+          className="mx-auto flex w-full max-w-sm rounded-full border border-lp-line bg-lp-sand p-1"
         >
-          <div className="mt-10 hidden gap-10 lg:grid lg:grid-cols-12">
-            <div className="col-span-7">
+          {VISTAS.map((v, indice) => (
+            <button
+              key={v.clave}
+              type="button"
+              aria-pressed={activa === indice}
+              onClick={() => setActiva(indice)}
+              className={`min-h-11 flex-1 rounded-full px-3 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lp-copper-2 ${
+                activa === indice ? 'bg-lp-ink text-lp-cream' : 'text-lp-ink-2 hover:text-lp-ink'
+              }`}
+            >
+              {v.etiqueta}
+            </button>
+          ))}
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={vista.clave}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE_ENTRADA }}
+            className="mt-4"
+          >
+            {/* Tipografías reales del panel (Archivo/Fraunces), no las de la landing */}
+            <div className="font-sans" inert>
               <vista.Mockup />
             </div>
-            <div className="col-span-5 flex flex-col justify-between py-4">
-              {vista.anotaciones.map((texto, indice) => (
-                <Anotacion key={texto} texto={texto} indice={indice} />
+            <ul className="mt-5 flex flex-col gap-2.5 px-1 pb-1">
+              {vista.anotaciones.map((texto) => (
+                <li key={texto} className="flex gap-3 text-[15px] leading-snug text-lp-ink-2">
+                  <span className="mt-[0.6em] h-px w-5 shrink-0 bg-lp-copper-2" aria-hidden="true" />
+                  {texto}
+                </li>
               ))}
-            </div>
-          </div>
-
-          <div className="mt-10 lg:hidden">
-            <vista.Mockup />
-            <div className="mt-8 flex flex-col gap-6">
-              {vista.anotaciones.map((texto, indice) => (
-                <Anotacion key={texto} texto={texto} indice={indice} />
-              ))}
-            </div>
-          </div>
-        </motion.div>
-      </AnimatePresence>
-    </section>
+            </ul>
+          </motion.div>
+        </AnimatePresence>
+      </AlEntrar>
+    </div>
   )
 }
