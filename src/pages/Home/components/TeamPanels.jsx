@@ -189,7 +189,7 @@ function MockupBarbero() {
         <div className="mt-3 rounded-lg border border-gris-calido-200 bg-white p-4">
           <span className="versalitas text-[9px] text-gris-calido-500">Excepción para un día puntual</span>
           <div className="mt-2 flex items-center justify-between rounded-md border border-gris-calido-100 px-3 py-2">
-            <span className="text-xs text-negro-barbero">Mañana — desde las 12:30 hasta las 19:00</span>
+            <span className="text-xs text-negro-barbero">Mañana, de 12:30 a 19:00</span>
             <span className="versalitas text-[9px] text-gris-calido-500">Quitar</span>
           </div>
         </div>
@@ -211,7 +211,7 @@ const VISTAS = [
     anotaciones: [
       'Todas tus reservas nuevas, en un solo panel',
       'Cambias precios y ofertas tú mismo, se reflejan al momento',
-      'Todo tu negocio — barberos, servicios, horarios — en un lugar',
+      'Barberos, servicios y horarios, todo en el mismo lugar',
     ],
   },
   {
@@ -219,9 +219,9 @@ const VISTAS = [
     etiqueta: 'La de cada barbero',
     Mockup: MockupBarbero,
     anotaciones: [
-      'Entra con su propio usuario — no comparte el tuyo',
+      'Entra con su propio usuario, no con el tuyo',
       'Si llega tarde un día, ajusta solo ese día, sin tocar su horario de siempre',
-      'Elige cada cuánto ofrecer horas — no depende de la duración del corte',
+      'Elige cada cuánto ofrecer horas, sin importar cuánto dura el corte',
     ],
   },
 ]

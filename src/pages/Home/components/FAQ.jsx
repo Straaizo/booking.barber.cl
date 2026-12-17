@@ -9,7 +9,7 @@ const PREGUNTAS = [
   {
     pregunta: '¿Puedo hacer ofertas o descuentos?',
     respuesta:
-      'Sí, y sin límite. A cualquier servicio le pones un precio de oferta —con fecha de vencimiento si quieres— y en tu página se muestra el precio normal tachado al lado.',
+      'Sí, y sin límite. A cualquier servicio le pones un precio de oferta, con fecha de término si quieres, y en tu página aparece el precio normal tachado al lado.',
   },
   {
     pregunta: '¿Puedo manejar los horarios de cada barbero?',

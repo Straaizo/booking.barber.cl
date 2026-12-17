@@ -17,7 +17,7 @@ const PREGUNTAS = [
   },
   {
     pregunta: '¿Puedo subir una oferta yo mismo?',
-    respuesta: 'La subes a las 9:00 y a las 9:01 ya está publicada. Precios igual.',
+    respuesta: 'Sí, desde tu panel, y queda publicada al tiro. Lo mismo con los precios.',
   },
 ]
 
@@ -40,7 +40,7 @@ export function Benefits() {
         ))}
 
         <ParConversacion pregunta="¿Se va a ver igual que todas las otras?" oscuro>
-          <p>Nunca. Color de marca y tipografía distintos en cada barbería.</p>
+          <p>No. Cada barbería elige su color y su tipografía.</p>
           <div className="mt-2.5 flex gap-2" aria-hidden="true">
             {COLORES_MARCA.map((color) => (
               <span key={color} className="h-6 w-6 rounded-full border border-lp-line" style={{ backgroundColor: color }} />

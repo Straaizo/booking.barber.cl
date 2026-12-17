@@ -10,7 +10,7 @@ export function Footer() {
     <footer className="px-[clamp(20px,4vw,48px)] pb-8 pt-[72px] md:pt-24">
       <AlEntrar className="mx-auto max-w-[900px] text-center">
         <h2 className="lp-h2">
-          ¿Qué esperas para llevar tu barbería <em className="lp-enfasis">al siguiente nivel?</em>
+          ¿Armamos la página de <em className="lp-enfasis">tu barbería?</em>
         </h2>
         {NUMERO_WHATSAPP_CONTACTO && (
           <Pill

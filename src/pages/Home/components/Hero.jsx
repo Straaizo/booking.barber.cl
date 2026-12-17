@@ -13,7 +13,7 @@ export function Hero() {
             Deja de agendar <em className="lp-enfasis">por chat.</em>
           </h1>
           <p className="lp-cuerpo mt-6 max-w-[30rem] text-lp-ink-2">
-            Manda un link. Tu cliente elige servicio, barbero y hora en menos de un minuto — sin cuenta, sin
+            Manda un link. Tu cliente elige servicio, barbero y hora en menos de un minuto, sin cuenta y sin
             app. Tú lo ves todo en tu panel.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
