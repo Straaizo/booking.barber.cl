@@ -74,20 +74,51 @@ function marca(colores) {
   )
 }
 
-// Fila de sellos vacíos (la vista previa nunca muestra los de un cliente);
-// el último, relleno, es el premio.
+// Misma tijera que el sello marcado de la tarjeta real
+// (src/components/fidelidad/TarjetaSellos.jsx).
+function tijera(color) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6 20 18M8.6 16.4 20 6"/></g></svg>`
+  return `data:image/svg+xml;base64,${btoa(svg)}`
+}
+
+// Fila de sellos como en la tarjeta real, leída de izquierda a derecha: el
+// primero marcado (con la tijera) como ejemplo y el resto numerados. Nunca
+// muestra los sellos reales de un cliente.
 function filaSellos(cantidad, colores) {
   const circulos = Array.from({ length: cantidad }, (_, i) =>
-    h('div', {
-      style: {
-        display: 'flex',
-        width: 46,
-        height: 46,
-        borderRadius: 999,
-        border: `3px solid ${colores.acento}`,
-        background: i === cantidad - 1 ? colores.acento : 'transparent',
-      },
-    })
+    i === 0
+      ? h(
+          'div',
+          {
+            style: {
+              display: 'flex',
+              width: 56,
+              height: 56,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 999,
+              background: colores.acento,
+            },
+          },
+          h('img', { src: tijera(colores.fondo), width: 28, height: 28 })
+        )
+      : h(
+          'div',
+          {
+            style: {
+              display: 'flex',
+              width: 56,
+              height: 56,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 999,
+              border: `2px solid ${colores.tenue}`,
+              color: colores.tenue,
+              fontSize: 22,
+            },
+          },
+          String(i + 1)
+        )
   )
   return h('div', { style: { display: 'flex', gap: 16, marginTop: 40 } }, ...circulos)
 }
