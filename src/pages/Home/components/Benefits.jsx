@@ -1,25 +1,6 @@
 import { AlEntrar, ParConversacion } from './Chat'
 import { PanelesEquipo } from './TeamPanels'
-
-// Las funciones actuales, contadas como preguntas reales de barberos.
-const PREGUNTAS = [
-  {
-    pregunta: '¿Mis clientes tienen que bajar una app?',
-    respuesta: 'No. Reservan desde el navegador, en menos de un minuto, sin crear cuenta.',
-  },
-  {
-    pregunta: '¿Y dónde veo las reservas?',
-    respuesta: 'Todas en tu panel, en un solo lugar. Se acabó perseguir mensajes sueltos.',
-  },
-  {
-    pregunta: 'Somos tres barberos. ¿No se van a topar?',
-    respuesta: 'Cada uno tiene su agenda y su panel. Tú ves todo; ellos, solo lo suyo. Nunca dos personas a la misma hora.',
-  },
-  {
-    pregunta: '¿Puedo subir una oferta yo mismo?',
-    respuesta: 'Sí, desde tu panel, y queda publicada al tiro. Lo mismo con los precios.',
-  },
-]
+import { PREGUNTAS_FUNCIONES } from '../data/preguntas'
 
 const COLORES_MARCA = ['#7A4425', '#1E1C1B', '#E8E2D7']
 
@@ -33,7 +14,7 @@ export function Benefits() {
       </AlEntrar>
 
       <div className="mx-auto mt-14 flex max-w-[820px] flex-col gap-8 md:mt-16">
-        {PREGUNTAS.map((item) => (
+        {PREGUNTAS_FUNCIONES.map((item) => (
           <ParConversacion key={item.pregunta} pregunta={item.pregunta} oscuro>
             {item.respuesta}
           </ParConversacion>

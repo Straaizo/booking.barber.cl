@@ -23,13 +23,21 @@ const TIMEOUT_SITEMAP_MS = 4000
 // permite leer sin sesión ya filtra por `estado_id = 1`, así que un slug de
 // una barbería suspendida simplemente no aparece: nunca hay que acordarse
 // de chequear el estado a mano acá, y es imposible filtrarlo por error.
-export async function buscarBarberiaPorSlug(slug) {
+// Con `completa`, trae además lo que se publica como texto para buscadores
+// (servicios, barberos y horarios), lo mismo que muestra su página pública.
+const COLUMNAS_BASICAS = 'nombre, direccion, logo_url, personalizacion(eslogan, color_primario, color_header, tema)'
+const COLUMNAS_COMPLETAS =
+  'nombre, direccion, logo_url, telefono_whatsapp, personalizacion(eslogan, descripcion, color_primario, color_header, tema), ' +
+  'servicios(nombre, precio_clp, precio_oferta, oferta_activa, oferta_vence, duracion_minutos, activo), ' +
+  'barberos(nombre, activo, horarios_disponibles(dia_semana, hora_inicio, hora_fin, activo))'
+
+export async function buscarBarberiaPorSlug(slug, { completa = false } = {}) {
   const controlador = new AbortController()
   const temporizador = setTimeout(() => controlador.abort(), TIMEOUT_MS)
   try {
     const { data, error } = await cliente
       .from('barberias')
-      .select('nombre, direccion, logo_url, personalizacion(eslogan, color_primario, color_header, tema)')
+      .select(completa ? COLUMNAS_COMPLETAS : COLUMNAS_BASICAS)
       .eq('slug', slug)
       .abortSignal(controlador.signal)
       .maybeSingle()
@@ -43,6 +51,12 @@ export async function buscarBarberiaPorSlug(slug) {
       color_primario: data.personalizacion?.color_primario || null,
       color_header: data.personalizacion?.color_header || null,
       tema: data.personalizacion?.tema || 'claro',
+      ...(completa && {
+        telefono_whatsapp: data.telefono_whatsapp || null,
+        descripcion: data.personalizacion?.descripcion || '',
+        servicios: data.servicios ?? [],
+        barberos: data.barberos ?? [],
+      }),
     }
   } catch {
     return null

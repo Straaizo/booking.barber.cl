@@ -1,27 +1,5 @@
 import { AlEntrar, ParConversacion } from './Chat'
-
-// Dudas que no cubre la conversación de funciones (Benefits.jsx).
-const PREGUNTAS = [
-  {
-    pregunta: '¿Y yo tengo que instalar algo?',
-    respuesta: 'No. Todo funciona desde el navegador, tanto para ti como para tus clientes.',
-  },
-  {
-    pregunta: '¿Puedo hacer ofertas o descuentos?',
-    respuesta:
-      'Sí, y sin límite. A cualquier servicio le pones un precio de oferta, con fecha de término si quieres, y en tu página aparece el precio normal tachado al lado.',
-  },
-  {
-    pregunta: '¿Puedo manejar los horarios de cada barbero?',
-    respuesta:
-      'Sí. Cada barbero configura sus horarios y sus días libres. Si alguien no trabaja un feriado o se toma vacaciones, ese día no aparece disponible para reservar con él.',
-  },
-  {
-    pregunta: '¿Qué pasa si dejo de pagar?',
-    respuesta:
-      'Tu página se desactiva y tus clientes ven que no está disponible por ahora. Nada se borra: si vuelves, todo sigue donde lo dejaste.',
-  },
-]
+import { PREGUNTAS_FRECUENTES } from '../data/preguntas'
 
 export function FAQ() {
   return (
@@ -33,7 +11,7 @@ export function FAQ() {
           </h2>
         </AlEntrar>
         <div className="mt-12 flex flex-col gap-8">
-          {PREGUNTAS.map((item) => (
+          {PREGUNTAS_FRECUENTES.map((item) => (
             <ParConversacion key={item.pregunta} pregunta={item.pregunta}>
               {item.respuesta}
             </ParConversacion>

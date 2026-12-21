@@ -1,4 +1,6 @@
-import { defineConfig } from 'vite'
+import { readFile, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -17,8 +19,39 @@ function versionPublicada() {
   }
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), versionPublicada()],
+// SEO del build:
+// - index.html: lo sirve Vercel tal cual para "/" (sin pasar por api/meta),
+//   así que lleva el contenido del inicio legible sin JavaScript + datos
+//   estructurados.
+// - app.html: el mismo HTML sin ese contenido; es la base de todas las demás
+//   rutas (vercel.json) y la que api/meta.js completa para cada barbería.
+// - llms.txt: ficha del producto para asistentes de IA.
+// Los comentarios del HTML se quitan: son notas internas, no para el público.
+function seoPublicado(env) {
+  return {
+    name: 'seo-publicado',
+    apply: 'build',
+    async writeBundle(opciones) {
+      const dir = opciones.dir ?? 'dist'
+      const { htmlInicio, jsonLdInicio, llmsTxt } = await import('./seo/inicio.js')
+      const { ESTILO_RESPALDO } = await import('./api/_lib/seo.js')
+      const original = await readFile(path.join(dir, 'index.html'), 'utf8')
+      const base = original.replace(/<!--[\s\S]*?-->/g, '').replace(/\n\s*\n+/g, '\n')
+      if (!base.includes('<div id="root"></div>')) throw new Error('index.html sin <div id="root"></div>')
+
+      const inicio = base
+        .replace('</head>', () => `${ESTILO_RESPALDO}\n${jsonLdInicio()}\n</head>`)
+        .replace('<div id="root"></div>', () => `<div id="root">${htmlInicio({ whatsapp: env.VITE_WHATSAPP_CONTACTO })}</div>`)
+
+      await writeFile(path.join(dir, 'app.html'), base)
+      await writeFile(path.join(dir, 'index.html'), inicio)
+      await writeFile(path.join(dir, 'llms.txt'), llmsTxt())
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss(), versionPublicada(), seoPublicado(loadEnv(mode, process.cwd(), 'VITE_'))],
   define: {
     __VERSION_APP__: JSON.stringify(VERSION_APP),
   },
@@ -37,4 +70,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
