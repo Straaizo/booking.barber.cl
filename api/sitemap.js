@@ -14,6 +14,7 @@
 import { listarSlugsActivos } from './_lib/supabase.js'
 import { escaparHtml as escaparXml } from './_lib/texto.js'
 import { GUIAS } from '../seo/guias.js'
+import { PRECIOS } from '../seo/precios.js'
 
 const SITIO = 'https://bookingbarber.cl'
 
@@ -44,6 +45,7 @@ function soloFecha(timestamp) {
 function construirSitemap(barberias) {
   const entradas = [
     entradaUrl({ loc: `${SITIO}/`, lastmod: null, changefreq: 'weekly', priority: '1.0' }),
+    entradaUrl({ loc: `${SITIO}/precios`, lastmod: PRECIOS.actualizada, changefreq: 'monthly', priority: '0.9' }),
     ...GUIAS.map((g) =>
       entradaUrl({ loc: `${SITIO}/guias/${g.slug}`, lastmod: g.actualizada, changefreq: 'monthly', priority: '0.6' })
     ),

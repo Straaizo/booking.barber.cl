@@ -26,7 +26,8 @@ function versionPublicada() {
 // - app.html: el mismo HTML sin ese contenido; es la base de todas las demás
 //   rutas (vercel.json) y la que api/meta.js completa para cada barbería.
 // - llms.txt: ficha del producto para asistentes de IA.
-// - guias/<slug>.html: guías estáticas para dueños de barberías (seo/guias.js).
+// - guias/<slug>.html y precios.html: páginas estáticas para dueños de
+//   barberías (seo/guias.js, seo/precios.js).
 // Los comentarios del HTML se quitan: son notas internas, no para el público.
 function seoPublicado(env) {
   return {
@@ -38,6 +39,7 @@ function seoPublicado(env) {
       const { ESTILO_RESPALDO } = await import('./api/_lib/seo.js')
       const { GUIAS } = await import('./seo/guias.js')
       const { htmlGuia } = await import('./seo/paginaGuia.js')
+      const { PRECIOS } = await import('./seo/precios.js')
       const original = await readFile(path.join(dir, 'index.html'), 'utf8')
       const base = original.replace(/<!--[\s\S]*?-->/g, '').replace(/\n\s*\n+/g, '\n')
       if (!base.includes('<div id="root"></div>')) throw new Error('index.html sin <div id="root"></div>')
@@ -56,6 +58,7 @@ function seoPublicado(env) {
       const faltantes = GUIAS.filter((g) => !permitidas.includes(g.slug))
       if (faltantes.length) throw new Error(`Agrega a vercel.json (rewrite de /guias): ${faltantes.map((g) => g.slug).join(', ')}`)
       await mkdir(path.join(dir, 'guias'), { recursive: true })
+      await writeFile(path.join(dir, 'precios.html'), htmlGuia(PRECIOS, { whatsapp: env.VITE_WHATSAPP_CONTACTO }))
       for (const guia of GUIAS) {
         await writeFile(path.join(dir, 'guias', `${guia.slug}.html`), htmlGuia(guia, { whatsapp: env.VITE_WHATSAPP_CONTACTO }))
       }

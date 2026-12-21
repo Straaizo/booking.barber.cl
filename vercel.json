@@ -28,6 +28,7 @@
   ],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/precios", "destination": "/precios.html" },
     { "source": "/guias/:slug(aplicacion-de-reservas-para-barberias|dejar-de-agendar-por-whatsapp|reducir-inasistencias-en-tu-barberia|tarjeta-de-sellos-para-barberia|pagina-web-para-barberia|organizar-horarios-de-barberos)", "destination": "/guias/:slug.html" },
     {
       "source": "/:path((?!api/)(?!assets/)(?!.*\\.[a-zA-Z0-9]+$).*)",

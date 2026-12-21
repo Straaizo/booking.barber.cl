@@ -1,10 +1,12 @@
-// Arma cada guía como una página HTML completa y estática (sin React ni JS):
-// carga al instante y buscadores e IA la leen entera. Estilos propios en
-// línea con la paleta y tipografías de la landing.
+// Arma cada guía (y /precios, ver seo/precios.js) como una página HTML
+// completa y estática (sin React ni JS): carga al instante y buscadores e IA
+// la leen entera. Estilos propios en línea con la paleta y tipografías de la
+// landing.
 import { PRECIO_DESDE } from '../src/pages/Home/data/planes.js'
 import { formatoClp, scriptJsonLd } from '../api/_lib/seo.js'
 import { escaparHtml } from '../api/_lib/texto.js'
 import { GUIAS } from './guias.js'
+import { nodoAplicacion } from './inicio.js'
 
 const ORIGEN = 'https://bookingbarber.cl'
 const IMAGEN = `${ORIGEN}/og-inicio.jpg?v=2`
@@ -35,6 +37,7 @@ li::marker{color:#a0582f;font-weight:600}
 .llamado{margin:56px 0 0;padding:32px clamp(22px,5vw,36px);border-radius:20px;background:#1e1c1b;color:#e8e2d7}
 .llamado h2{margin:0;color:#f2ede3}
 .llamado p{margin:12px 0 0}
+.llamado .precio{color:#d08a5e}
 .acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .boton{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:#a0582f;color:#fff;font-weight:600;text-decoration:none}
 .boton.secundario{background:transparent;border:1.5px solid #a59c90;color:#f2ede3}
@@ -71,21 +74,28 @@ function minutosDeLectura(guia) {
 }
 
 function jsonLd(guia, url) {
+  // /precios no es un artículo: lleva la ficha del software con sus planes.
+  const principal = guia.ruta
+    ? [{ '@type': 'WebPage', name: guia.titulo, description: guia.descripcion, url, inLanguage: 'es-CL', dateModified: guia.actualizada }, nodoAplicacion()]
+    : [
+        {
+          '@type': 'Article',
+          headline: guia.titulo,
+          description: guia.descripcion,
+          image: IMAGEN,
+          datePublished: guia.actualizada,
+          dateModified: guia.actualizada,
+          inLanguage: 'es-CL',
+          mainEntityOfPage: url,
+          author: { '@type': 'Organization', name: 'Booking Barber', url: `${ORIGEN}/` },
+          publisher: { '@type': 'Organization', name: 'Booking Barber', url: `${ORIGEN}/`, logo: `${ORIGEN}/icon-512.png` },
+        },
+      ]
+
   return scriptJsonLd({
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'Article',
-        headline: guia.titulo,
-        description: guia.descripcion,
-        image: IMAGEN,
-        datePublished: guia.actualizada,
-        dateModified: guia.actualizada,
-        inLanguage: 'es-CL',
-        mainEntityOfPage: url,
-        author: { '@type': 'Organization', name: 'Booking Barber', url: `${ORIGEN}/` },
-        publisher: { '@type': 'Organization', name: 'Booking Barber', url: `${ORIGEN}/`, logo: `${ORIGEN}/icon-512.png` },
-      },
+      ...principal,
       {
         '@type': 'FAQPage',
         mainEntity: guia.preguntas.map((q) => ({
@@ -110,7 +120,9 @@ export function urlGuia(slug) {
 }
 
 export function htmlGuia(guia, { whatsapp } = {}) {
-  const url = urlGuia(guia.slug)
+  const url = guia.ruta ? `${ORIGEN}${guia.ruta}` : urlGuia(guia.slug)
+  const desde = `Desde ${formatoClp(PRECIO_DESDE)} al mes.`
+  const precio = guia.ruta === '/precios' ? desde : `<a class="precio" href="/precios">${desde}</a>`
   const titulo = escaparHtml(guia.tituloSeo)
   const descripcion = escaparHtml(guia.descripcion)
   const fecha = FORMATO_FECHA.format(new Date(`${guia.actualizada}T12:00:00Z`))
@@ -118,7 +130,7 @@ export function htmlGuia(guia, { whatsapp } = {}) {
   const contacto = numero
     ? `<a class="boton secundario" href="https://wa.me/${numero}?text=${encodeURIComponent('Hola, quiero información sobre bookingbarber.cl para mi barbería')}">Escríbenos por WhatsApp</a>`
     : ''
-  const otras = GUIAS.filter((g) => g.slug !== guia.slug)
+  const otras = GUIAS.filter((g) => g !== guia)
     .map((g) => `<li><a href="/guias/${g.slug}">${escaparHtml(g.titulo)}</a></li>`)
     .join('')
 
@@ -160,7 +172,7 @@ ${jsonLd(guia, url)}
 </header>
 <main>
 <article>
-<p class="etiqueta">Guía para barberías</p>
+<p class="etiqueta">${escaparHtml(guia.etiqueta ?? 'Guía para barberías')}</p>
 <h1>${escaparHtml(guia.titulo)}</h1>
 <p class="datos">Actualizada en ${fecha} · ${minutosDeLectura(guia)} min de lectura</p>
 <p class="entrada">${escaparHtml(guia.entrada)}</p>
@@ -169,12 +181,12 @@ ${guia.secciones.map(seccion).join('\n')}
 ${guia.preguntas.map((q) => `<h3>${escaparHtml(q.pregunta)}</h3>\n<p>${escaparHtml(q.respuesta)}</p>`).join('\n')}
 <section class="llamado">
 <h2>Reservas online para tu barbería</h2>
-<p>Booking Barber te da tu propia página con reservas, un panel para cada barbero y tarjeta de sellos. Tus clientes reservan sin instalar nada. Desde ${formatoClp(PRECIO_DESDE)} al mes.</p>
+<p>Booking Barber te da tu propia página con reservas, un panel para cada barbero y tarjeta de sellos. Tus clientes reservan sin instalar nada. ${precio}</p>
 <div class="acciones"><a class="boton" href="/">Conoce Booking Barber</a>${contacto}</div>
 </section>
 </article>
-<nav class="otras" aria-label="Otras guías">
-<h2>Otras guías</h2>
+<nav class="otras" aria-label="Guías">
+<h2>${guia.ruta ? 'Guías para barberías' : 'Otras guías'}</h2>
 <ul>${otras}</ul>
 </nav>
 </main>

@@ -7,7 +7,7 @@ const PALABRAS_RESERVADAS = new Set([
   'nuevo', 'nueva', 'crear', 'editar', 'buscar', 'listado',
   'admin', 'login', 'panel', 'api', 'app', 'www', 'auth',
   'demo', 'assets', 'static', 'public', '404', 'health',
-  '_preview-barberia', 'tarjeta',
+  '_preview-barberia', 'tarjeta', 'precios', 'guias',
 ])
 
 // Clasifica la ruta pedida calcando las prioridades reales del router
