@@ -29,7 +29,7 @@ function EncabezadoPanelMock({ titulo, secciones, activaIndice }) {
       <div className="flex items-center justify-between bg-negro-barbero px-4 py-2.5 text-hueso">
         <div className="flex items-center gap-2 overflow-hidden">
           <span className="font-display shrink-0 text-xs italic tracking-tight">
-            booking<span className="text-cobre">.</span>barber.cl
+            bookingbarber<span className="text-cobre">.</span>cl
           </span>
           <span className="versalitas hidden truncate text-[9px] text-gris-calido-400 sm:inline">{titulo}</span>
         </div>

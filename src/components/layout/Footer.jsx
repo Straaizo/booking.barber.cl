@@ -14,7 +14,7 @@ export function Footer() {
         </h2>
         {NUMERO_WHATSAPP_CONTACTO && (
           <Pill
-            href={linkWhatsApp(NUMERO_WHATSAPP_CONTACTO, 'Hola, quiero información sobre booking.barber.cl para mi barbería')}
+            href={linkWhatsApp(NUMERO_WHATSAPP_CONTACTO, 'Hola, quiero información sobre bookingbarber.cl para mi barbería')}
             target="_blank"
             rel="noreferrer"
             variante="oscuro"
@@ -27,7 +27,7 @@ export function Footer() {
 
       <div className="lp-contenido mt-20 flex flex-col gap-3 border-t border-lp-line pt-6 text-[13px] text-lp-muted sm:flex-row sm:items-center sm:justify-between md:mt-28">
         <nav aria-label="Pie de página" className="flex flex-wrap items-center gap-x-2">
-          <span>booking.barber.cl</span>
+          <span>bookingbarber.cl</span>
           <span aria-hidden="true">·</span>
           <a href="#como-funciona" className={ENLACE_PIE}>
             Cómo funciona

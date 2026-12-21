@@ -11,7 +11,7 @@ function Portada() {
   return (
     <div className="flex h-full flex-col items-center justify-center">
       <p className="font-display text-[17px] italic tracking-tight text-hueso">
-        booking<span className="text-cobre">.</span>barber.cl
+        bookingbarber<span className="text-cobre">.</span>cl
       </p>
       <motion.p
         initial={{ scale: 0.6, opacity: 0 }}

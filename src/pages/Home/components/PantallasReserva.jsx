@@ -419,7 +419,7 @@ function PantallaPanel({ t }) {
         <div className="flex h-14 items-center justify-between px-4">
           <div>
             <p className="font-display text-[17px] italic leading-none tracking-tight">
-              booking<span className="text-cobre">.</span>barber
+              bookingbarber
             </p>
             <p className="mt-1 text-xs text-gris-calido-400">{fecha.charAt(0).toUpperCase() + fecha.slice(1)}</p>
           </div>

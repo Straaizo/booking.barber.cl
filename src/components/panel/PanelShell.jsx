@@ -185,7 +185,7 @@ export function PanelShell({ secciones, children, ancho = 'normal', rutaCuenta }
       <header className="hidden items-center justify-between border-b border-gris-calido-200 bg-negro-barbero px-8 py-4 text-hueso md:flex">
         <div className="flex items-center gap-4">
           <HoverLink href="/" className="font-display text-base italic tracking-tight">
-            booking<span className="text-cobre">.</span>barber.cl
+            bookingbarber<span className="text-cobre">.</span>cl
           </HoverLink>
           <span className="h-8 w-px bg-gris-calido-700" aria-hidden="true" />
           <span className="text-left">
@@ -242,7 +242,7 @@ export function PanelShell({ secciones, children, ancho = 'normal', rutaCuenta }
         <div className="flex h-14 items-center justify-between px-4">
           <div className="min-w-0">
             <p className="font-display text-[17px] italic leading-none tracking-tight">
-              booking<span className="text-cobre">.</span>barber
+              bookingbarber
             </p>
             <p className="mt-1 truncate text-xs text-gris-calido-400">{fechaDeHoy()}</p>
           </div>

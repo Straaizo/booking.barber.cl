@@ -7,7 +7,7 @@ export function Header() {
         href="/"
         className="inline-flex min-h-11 items-center font-lp-serif text-2xl italic tracking-tight text-lp-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lp-copper-2"
       >
-        booking.barber.cl
+        bookingbarber.cl
       </a>
       <Pill href="#planes" variante="secundario" compacto>
         Ver planes

@@ -42,7 +42,7 @@ export function DesafioMFA({ factorId, onVerificado }) {
 
       <div className="relative w-full max-w-sm text-center">
         <span className="font-display inline-block text-lg italic tracking-tight text-negro-barbero">
-          booking<span className="text-cobre-claro">.</span>barber.cl
+          bookingbarber<span className="text-cobre-claro">.</span>cl
         </span>
 
         <div className="mt-10 flex justify-center">

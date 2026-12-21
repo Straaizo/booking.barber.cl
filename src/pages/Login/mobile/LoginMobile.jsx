@@ -54,7 +54,7 @@ export function LoginMobile() {
 
         <div className="relative z-10 flex h-full flex-col justify-between px-5 py-4 text-hueso">
           <HoverLink href="/" className="w-fit font-display text-base italic tracking-tight">
-            booking<span className="text-cobre-claro">.</span>barber.cl
+            bookingbarber<span className="text-cobre-claro">.</span>cl
           </HoverLink>
 
           {!campoConFoco && (

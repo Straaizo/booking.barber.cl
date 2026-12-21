@@ -4,7 +4,7 @@ import { esColorClaro } from '../../../utils/color'
 
 // Cierre propio de la barbería, no el de marketing de la plataforma — antes
 // esto terminaba SIEMPRE en "Un proyecto de Emia Studios" con link a
-// booking.barber.cl, sin importar cuánto se personalizara el resto de la
+// bookingbarber.cl, sin importar cuánto se personalizara el resto de la
 // página (ver Footer.jsx, variante="minimal", usado solo acá). El fondo
 // repite el mismo color del header (o su mismo reemplazo por defecto) para
 // que header y footer lean como un solo bloque de marca — la mención a la

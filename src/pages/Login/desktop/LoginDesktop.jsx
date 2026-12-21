@@ -50,7 +50,7 @@ export function LoginDesktop() {
 
         <div className="relative z-10 flex h-full min-h-screen flex-col justify-between px-10 py-12 text-hueso md:px-14 md:py-16">
           <HoverLink href="/" className="w-fit font-display text-lg italic tracking-tight">
-            booking<span className="text-cobre-claro">.</span>barber.cl
+            bookingbarber<span className="text-cobre-claro">.</span>cl
           </HoverLink>
 
           <TextoSlogan

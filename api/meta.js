@@ -54,7 +54,7 @@ function metaGenerico(origen, noindex) {
     titulo: TITULO_HOME,
     descripcion: DESCRIPCION_HOME,
     url: `${origen}/`,
-    imagen: `${origen}/og-inicio.jpg`,
+    imagen: `${origen}/og-inicio.jpg?v=2`,
     alt: 'Booking Barber, reservas online para barberías chilenas',
     noindex,
   }

@@ -9,7 +9,7 @@ const NUMERO_WHATSAPP_CONTACTO = import.meta.env.VITE_WHATSAPP_CONTACTO
 function linkElegirPlan(nombrePlan) {
   return linkWhatsApp(
     NUMERO_WHATSAPP_CONTACTO,
-    `Hola, quiero conversar sobre el plan ${nombrePlan} de booking.barber.cl para mi barbería`
+    `Hola, quiero conversar sobre el plan ${nombrePlan} de bookingbarber.cl para mi barbería`
   )
 }
 
