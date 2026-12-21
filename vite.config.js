@@ -49,6 +49,12 @@ function seoPublicado(env) {
       await writeFile(path.join(dir, 'app.html'), base)
       await writeFile(path.join(dir, 'index.html'), inicio)
       await writeFile(path.join(dir, 'llms.txt'), llmsTxt())
+      // vercel.json lista las guías una por una (así /guias/<otra> cae en
+      // "no encontrado" con noindex): si falta una, se corta el build.
+      const vercel = await readFile('vercel.json', 'utf8')
+      const permitidas = vercel.match(/\/guias\/:slug\(([^)]*)\)/)?.[1].split('|') ?? []
+      const faltantes = GUIAS.filter((g) => !permitidas.includes(g.slug))
+      if (faltantes.length) throw new Error(`Agrega a vercel.json (rewrite de /guias): ${faltantes.map((g) => g.slug).join(', ')}`)
       await mkdir(path.join(dir, 'guias'), { recursive: true })
       for (const guia of GUIAS) {
         await writeFile(path.join(dir, 'guias', `${guia.slug}.html`), htmlGuia(guia, { whatsapp: env.VITE_WHATSAPP_CONTACTO }))
