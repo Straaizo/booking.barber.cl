@@ -37,11 +37,11 @@ function useRecienActualizada() {
   return [mostrar, setMostrar]
 }
 
-export function ToastActualizada() {
+export function ToastActualizada({ oculto = false }) {
   const [mostrar, setMostrar] = useRecienActualizada()
   return (
     <AnimatePresence>
-      {mostrar && (
+      {mostrar && !oculto && (
         <motion.div
           role="status"
           initial={{ y: 40, opacity: 0 }}

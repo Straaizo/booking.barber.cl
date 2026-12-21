@@ -88,7 +88,7 @@ function ChatAhora() {
             lado="der"
             className="bg-lp-copper text-[13px] leading-snug text-lp-cream"
           >
-            Reserva aquí: booking.barber.cl/tubarberia
+            Reserva aquí: bookingbarber.cl/tubarberia
           </Burbuja>
         </motion.div>
         <motion.div

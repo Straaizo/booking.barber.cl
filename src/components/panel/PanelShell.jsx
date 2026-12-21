@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useQueryClient } from '@tanstack/react-query'
@@ -13,6 +13,11 @@ import { IconoCuenta } from '../common/IconoCuenta'
 import { IconoSalir } from './IconosNav'
 import { AvisoAppMovil } from './AvisoAppMovil'
 import { ToastActualizada } from './AvisosActualizacion'
+import { useNovedadPendiente } from '../../hooks/useNovedadPendiente'
+
+const ModalNovedades = lazy(() =>
+  import('./novedades/ModalNovedades').then((m) => ({ default: m.ModalNovedades }))
+)
 
 const NOMBRES_ROL = { 1: 'Superadmin', 2: 'Administrador', 3: 'Barbero' }
 
@@ -119,6 +124,10 @@ export function PanelShell({ secciones, children, ancho = 'normal', rutaCuenta }
   const seccionesMovil = secciones.filter((s) => !s.soloEscritorio)
   const { hayNueva, actualizar: actualizarApp } = useActualizacionApp()
   const seccionesMenu = secciones.filter((s) => s.soloEscritorio)
+  const { novedad, marcarVista } = useNovedadPendiente(perfil?.id)
+  // Si se mostró la presentación, el aviso "App actualizada" sobra.
+  const [huboNovedad, setHuboNovedad] = useState(false)
+  if (novedad && !huboNovedad) setHuboNovedad(true)
 
   useEffect(() => {
     setMenuAbierto(false)
@@ -296,7 +305,13 @@ export function PanelShell({ secciones, children, ancho = 'normal', rutaCuenta }
         </div>
       </nav>
 
-      {!hayNueva && <ToastActualizada />}
+      {!hayNueva && <ToastActualizada oculto={huboNovedad} />}
+
+      {novedad && (
+        <Suspense fallback={null}>
+          <ModalNovedades novedad={novedad} alCerrar={marcarVista} />
+        </Suspense>
+      )}
 
       {/* Aviso de versión nueva: sobre la barra inferior en el celular,
           abajo a la derecha en PC. */}
