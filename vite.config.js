@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -26,6 +26,7 @@ function versionPublicada() {
 // - app.html: el mismo HTML sin ese contenido; es la base de todas las demás
 //   rutas (vercel.json) y la que api/meta.js completa para cada barbería.
 // - llms.txt: ficha del producto para asistentes de IA.
+// - guias/<slug>.html: guías estáticas para dueños de barberías (seo/guias.js).
 // Los comentarios del HTML se quitan: son notas internas, no para el público.
 function seoPublicado(env) {
   return {
@@ -35,6 +36,8 @@ function seoPublicado(env) {
       const dir = opciones.dir ?? 'dist'
       const { htmlInicio, jsonLdInicio, llmsTxt } = await import('./seo/inicio.js')
       const { ESTILO_RESPALDO } = await import('./api/_lib/seo.js')
+      const { GUIAS } = await import('./seo/guias.js')
+      const { htmlGuia } = await import('./seo/paginaGuia.js')
       const original = await readFile(path.join(dir, 'index.html'), 'utf8')
       const base = original.replace(/<!--[\s\S]*?-->/g, '').replace(/\n\s*\n+/g, '\n')
       if (!base.includes('<div id="root"></div>')) throw new Error('index.html sin <div id="root"></div>')
@@ -46,6 +49,10 @@ function seoPublicado(env) {
       await writeFile(path.join(dir, 'app.html'), base)
       await writeFile(path.join(dir, 'index.html'), inicio)
       await writeFile(path.join(dir, 'llms.txt'), llmsTxt())
+      await mkdir(path.join(dir, 'guias'), { recursive: true })
+      for (const guia of GUIAS) {
+        await writeFile(path.join(dir, 'guias', `${guia.slug}.html`), htmlGuia(guia, { whatsapp: env.VITE_WHATSAPP_CONTACTO }))
+      }
     },
   }
 }

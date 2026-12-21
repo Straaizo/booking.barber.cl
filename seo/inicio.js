@@ -6,6 +6,7 @@ import { PLANES, PRECIO_DESDE } from '../src/pages/Home/data/planes.js'
 import { PREGUNTAS_FRECUENTES, PREGUNTAS_FUNCIONES } from '../src/pages/Home/data/preguntas.js'
 import { envolverRespaldo, formatoClp, scriptJsonLd } from '../api/_lib/seo.js'
 import { escaparHtml } from '../api/_lib/texto.js'
+import { GUIAS } from './guias.js'
 
 const ORIGEN = 'https://bookingbarber.cl'
 
@@ -142,5 +143,8 @@ ${preguntas}
 
 ## Cómo funciona para el cliente
 Cada barbería tiene su link (${ORIGEN}/nombre-de-la-barberia). El cliente elige servicio, barbero y hora, deja su nombre y teléfono, y la reserva llega al panel de la barbería.
+
+## Guías para dueños de barberías
+${GUIAS.map((g) => `- [${g.titulo}](${ORIGEN}/guias/${g.slug}): ${g.descripcion}`).join('\n')}
 `
 }
