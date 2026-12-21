@@ -42,7 +42,10 @@ export async function buscarBarberiaPorSlug(slug, { completa = false } = {}) {
       .abortSignal(controlador.signal)
       .maybeSingle()
 
-    if (error || !data) return null
+    if (error) return null
+    // false = no existe o está dada de baja (RLS solo deja ver activas);
+    // null = no se pudo consultar. meta.js trata distinto cada caso.
+    if (!data) return false
     return {
       nombre: data.nombre,
       direccion: data.direccion || '',

@@ -196,7 +196,9 @@ export default async function handler(req, res) {
     meta = metaBarberia(origen, 'demo', BARBERIA_DEMO)
   } else if (ruta.tipo === 'barberia') {
     const datos = await buscarBarberiaPorSlug(ruta.slug, { completa: true })
-    meta = datos ? metaBarberia(origen, ruta.slug, datos) : metaGenerico(origen, false)
+    // Dada de baja o inexistente: noindex para que Google la saque. Si solo
+    // falló la consulta, sin noindex: una caída no debe desindexar una activa.
+    meta = datos ? metaBarberia(origen, ruta.slug, datos) : metaGenerico(origen, datos === false)
     if (datos) {
       const { cuerpo, jsonLd } = seoBarberia(datos, meta.url, origen)
       extra = { head: `${ESTILO_RESPALDO}\n${jsonLd}`, cuerpo }
