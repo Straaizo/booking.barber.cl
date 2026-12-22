@@ -32,7 +32,7 @@ export const SUPERADMIN_PROVISORIO = { usuario: 'superadmin', password_provisori
 const PLANES_SEED = [
   { id: 1, nombre: 'Solo', precio_clp: 5000, max_barberos: 1, orden: 1 },
   { id: 2, nombre: 'Equipo', precio_clp: 6000, max_barberos: 3, orden: 2 },
-  { id: 3, nombre: 'Estudio', precio_clp: 7000, max_barberos: 10, orden: 3 },
+  { id: 3, nombre: 'Estudio', precio_clp: 10000, max_barberos: 10, orden: 3 },
 ]
 
 const BARBERIAS_SEED = [

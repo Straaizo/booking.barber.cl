@@ -5,7 +5,13 @@
 // automáticos, sin pagos en línea, sin dominio propio).
 //
 // `actualizada` es la fecha real de la última edición del texto: cámbiala
-// solo cuando cambies el contenido.
+// solo cuando cambies el contenido. Los precios salen de planes.js.
+import { PLANES, PRECIO_DESDE } from '../src/pages/Home/data/planes.js'
+import { formatoClp } from '../api/_lib/seo.js'
+
+const precioPlan = (nombre) => formatoClp(PLANES.find((p) => p.nombre === nombre).precio)
+const EQUIPO = precioPlan('Equipo')
+const ESTUDIO = precioPlan('Estudio')
 
 export const GUIAS = [
   {
@@ -51,7 +57,7 @@ export const GUIAS = [
         parrafos: [
           'Los precios cambian mucho según cómo cobra cada sistema. Algunos cobran por cada profesional, otros cobran una comisión por reserva, otros cobran en dólares y el valor sube con el tipo de cambio. Lo que importa es el total que pagas al mes con tu número de barberos.',
           'Haz la cuenta así: cuántos barberos tienes hoy, cuántos podrías tener en un año, y cuánto pagarías en pesos en ambos casos. Revisa también si las funciones que necesitas vienen en el plan básico o solo en el más caro.',
-          'Como referencia, Booking Barber cobra un monto fijo en pesos: $6.000 al mes el plan Equipo, para barberías de hasta 3 barberos, y $7.000 al mes el plan Estudio, para equipos de hasta 10 barberos y con tarjeta de sellos. Sin comisión por reserva.',
+          `Como referencia, Booking Barber cobra un monto fijo en pesos: ${EQUIPO} al mes el plan Equipo, para barberías de hasta 3 barberos, y ${ESTUDIO} al mes el plan Estudio, para equipos de hasta 10 barberos y con tarjeta de sellos. Sin comisión por reserva.`,
         ],
       },
       {
@@ -239,7 +245,7 @@ export const GUIAS = [
         titulo: 'Cómo funciona en Booking Barber',
         parrafos: [
           'Eliges cuántos sellos se necesitan y cuál es el premio. Cuando atiendes a un cliente, le das su tarjeta desde el panel y se la envías por WhatsApp con un toque. Desde ese momento, cada visita que confirmas suma un sello.',
-          'El cliente abre su tarjeta desde el link, ve sus sellos y su premio, y puede reservar su próxima hora desde ahí mismo. La tarjeta está ligada a su número de teléfono, así que no importa cómo escriba su nombre cada vez. Viene incluida en el plan Estudio, a $7.000 al mes.',
+          `El cliente abre su tarjeta desde el link, ve sus sellos y su premio, y puede reservar su próxima hora desde ahí mismo. La tarjeta está ligada a su número de teléfono, así que no importa cómo escriba su nombre cada vez. Viene incluida en el plan Estudio, a ${ESTUDIO} al mes.`,
         ],
       },
     ],
@@ -318,7 +324,7 @@ export const GUIAS = [
       {
         pregunta: '¿Cuánto cuesta?',
         respuesta:
-          'En Booking Barber la página viene incluida en el plan, desde $6.000 al mes, con reservas ilimitadas.',
+          `En Booking Barber la página viene incluida en el plan, desde ${formatoClp(PRECIO_DESDE)} al mes, con reservas ilimitadas.`,
       },
     ],
   },
@@ -372,7 +378,7 @@ export const GUIAS = [
       },
       {
         pregunta: '¿Cuántos barberos puedo tener?',
-        respuesta: 'En Booking Barber, hasta 3 con el plan Equipo ($6.000 al mes) y hasta 10 con el plan Estudio ($7.000 al mes).',
+        respuesta: `En Booking Barber, hasta 3 con el plan Equipo (${EQUIPO} al mes) y hasta 10 con el plan Estudio (${ESTUDIO} al mes).`,
       },
     ],
   },
